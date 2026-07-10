@@ -1,0 +1,2002 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>PEEJ QUEST</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolygon points='8,1 14,6 8,15 2,6' fill='%2366e0d0' stroke='%231a1c2c'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   §A  THE HANDHELD SHELL — "PEEJ BOY COLOR", quarry-teal body
+   ============================================================ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  background:#12100e;
+  background-image:radial-gradient(ellipse at 50% 30%, #23201c 0%, #12100e 65%);
+  display:flex;align-items:center;justify-content:center;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+  height:100dvh;
+}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px}
+.shell{
+  position:relative;
+  width:min(94vw, calc(92dvh * 0.585), 430px);
+  aspect-ratio: 10/17.1;
+  background:linear-gradient(160deg,#356660 0%, #2c5551 45%, #234642 100%);
+  border-radius:16px 16px 54px 16px;
+  box-shadow:
+    inset 3px 3px 6px rgba(255,255,255,.16),
+    inset -4px -6px 10px rgba(0,0,0,.35),
+    0 18px 45px rgba(0,0,0,.6);
+  padding:5.5% 6% 4%;
+  display:flex;flex-direction:column;
+}
+.bezel{
+  background:linear-gradient(170deg,#3a3d42,#26282c 70%);
+  border-radius:10px 10px 34px 10px;
+  padding:5% 7% 6.5%;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.12);
+}
+.bezel-top{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-bottom:4%;
+}
+.bezel-line{flex:1;height:3px;border-top:1px solid #565a62;border-bottom:1px solid #565a62}
+.bezel-label{
+  color:#b7bcc6;font-size:clamp(6px,1.9vw,9px);letter-spacing:.18em;white-space:nowrap;
+  font-weight:700;
+}
+.screenbox{
+  position:relative;aspect-ratio:3/2;background:#000;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+canvas#g{image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#000}
+.scanlines{
+  position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);
+  mix-blend-mode:multiply;
+}
+.glass{
+  position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:linear-gradient(115deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 28%);
+}
+.led-row{display:flex;align-items:center;gap:5px;position:absolute;left:2.5%;top:38%}
+.led{width:7px;height:7px;border-radius:50%;background:#ff3b30;box-shadow:0 0 7px #ff3b30}
+.led-txt{color:#9aa3ad;font-size:7px;letter-spacing:.12em}
+.brand{
+  text-align:center;color:#cfe6e2;margin-top:2.5%;
+  font-size:clamp(9px,2.6vw,13px);font-weight:800;letter-spacing:.06em;font-style:italic;
+  text-shadow:0 1px 0 rgba(0,0,0,.5);
+}
+.brand small{font-weight:400;font-style:normal;font-size:.72em;color:#8fc4bc;letter-spacing:.22em}
+/* ---- controls ---- */
+.controls{flex:1;position:relative;margin-top:3%}
+.dpad{
+  position:absolute;left:2%;top:6%;width:38%;aspect-ratio:1;
+  filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));
+}
+.dbtn{
+  position:absolute;background:linear-gradient(160deg,#3c4046,#22242a);
+  border:1px solid #14161a;
+  display:flex;align-items:center;justify-content:center;color:#565b63;font-size:10px;
+}
+.dbtn.up   {left:33.3%;top:0;     width:33.4%;height:38%;border-radius:5px 5px 0 0}
+.dbtn.down {left:33.3%;bottom:0;  width:33.4%;height:38%;border-radius:0 0 5px 5px}
+.dbtn.left {left:0;top:33.3%;     width:38%;height:33.4%;border-radius:5px 0 0 5px}
+.dbtn.right{right:0;top:33.3%;    width:38%;height:33.4%;border-radius:0 5px 5px 0}
+.dbtn.mid  {left:33.3%;top:33.3%; width:33.4%;height:33.4%;pointer-events:none;border:none;
+  background:radial-gradient(circle,#33363c 30%,#2a2c32 70%)}
+.dbtn.pressed{background:#17181c;transform:translateY(1px)}
+.ab{position:absolute;right:1%;top:2%;width:44%;aspect-ratio:2/1.15;transform:rotate(-22deg)}
+.rbtn{
+  position:absolute;width:46%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #c3506a, #8e2f47 70%);
+  border:1px solid #5d1c2e;color:#f8d8de;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(11px,3.4vw,17px);
+  box-shadow:0 4px 5px rgba(0,0,0,.4), inset 0 2px 3px rgba(255,255,255,.25);
+}
+.rbtn.b{left:0;bottom:0}
+.rbtn.a{right:0;top:0}
+.rbtn.pressed{transform:translateY(2px);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.pills{position:absolute;left:50%;transform:translateX(-50%) rotate(-22deg);bottom:11%;display:flex;gap:14px}
+.pill{
+  width:52px;height:14px;border-radius:8px;
+  background:linear-gradient(#3c4046,#26282d);border:1px solid #16181c;
+  color:#7b828c;font-size:7px;letter-spacing:.1em;text-align:center;line-height:14px;
+  box-shadow:0 2px 3px rgba(0,0,0,.4);
+}
+.pill.pressed{transform:translateY(1px);background:#1b1d21}
+.speaker{position:absolute;right:3%;bottom:3%;display:grid;grid-template-columns:repeat(4,7px);gap:5px;transform:rotate(-22deg)}
+.speaker i{width:7px;height:7px;border-radius:50%;background:#1d3f3b;box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
+.hint{color:#5d564d;font-size:11px;letter-spacing:.08em;text-align:center}
+.hint b{color:#8a8175}
+@media (max-height:520px){ .hint{display:none} }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="shell" id="shell">
+    <div class="bezel">
+      <div class="bezel-top">
+        <div class="bezel-line"></div>
+        <div class="bezel-label">PEEJ BOY <span style="color:#e8655f">C</span><span style="color:#e8b45f">O</span><span style="color:#7fd67a">L</span><span style="color:#6fb7e8">O</span><span style="color:#b98fe0">R</span></div>
+        <div class="bezel-line"></div>
+      </div>
+      <div class="screenbox" id="screenbox">
+        <canvas id="g" width="240" height="160"></canvas>
+        <div class="scanlines"></div>
+        <div class="glass"></div>
+        <div class="led-row"><div class="led" id="led"></div></div>
+      </div>
+    </div>
+    <div class="brand">PeejBoy <small>GOKARNA EDITION</small></div>
+    <div class="controls" id="controls">
+      <div class="dpad">
+        <div class="dbtn up"    data-k="up">▲</div>
+        <div class="dbtn down"  data-k="down">▼</div>
+        <div class="dbtn left"  data-k="left">◀</div>
+        <div class="dbtn right" data-k="right">▶</div>
+        <div class="dbtn mid"></div>
+      </div>
+      <div class="ab">
+        <div class="rbtn b" data-k="b">B</div>
+        <div class="rbtn a" data-k="a">A</div>
+      </div>
+      <div class="pills">
+        <div class="pill" data-k="mute">SOUND</div>
+        <div class="pill" data-k="start">START</div>
+      </div>
+      <div class="speaker"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+  <div class="hint">ARROWS/WASD move &nbsp;·&nbsp; <b>Z/ENTER</b> = A &nbsp;·&nbsp; <b>X</b> = B &nbsp;·&nbsp; <b>M</b> mute</div>
+</div>
+<script>
+'use strict';
+/* ============================================================
+   §1  UTILS
+   ============================================================ */
+const W=240, H=160, TILE=16;
+const cv=document.getElementById('g'), ctx=cv.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const irand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));   // inclusive
+const rnd=Math.random;
+function mulberry(seed){let t=seed;return()=>{t|=0;t=t+0x6D2B79F5|0;let r=Math.imul(t^t>>>15,1|t);r=r+Math.imul(r^r>>>7,61|r)^r;return((r^r>>>14)>>>0)/4294967296}}
+function mkcv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return c}
+let frame=0;
+
+/* integer-scale the canvas into the bezel screenbox */
+function fitScreen(){
+  const box=document.getElementById('screenbox').getBoundingClientRect();
+  const raw=Math.min(box.width/W, box.height/H);
+  const s=raw>=1?Math.floor(raw):raw;   /* integer upscale for crisp pixels; fractional only when shrinking */
+  cv.style.width=(W*s)+'px'; cv.style.height=(H*s)+'px';
+}
+addEventListener('resize',fitScreen);
+if(window.ResizeObserver)new ResizeObserver(fitScreen).observe(document.getElementById('screenbox'));
+
+/* ============================================================
+   §2  INPUT — one virtual pad, keyboard + touch, slide-aware
+   ============================================================ */
+const raw={up:0,down:0,left:0,right:0,a:0,b:0,start:0};
+const pad={up:0,down:0,left:0,right:0,a:0,b:0,start:0};
+function pumpPad(){for(const k in raw) pad[k]=raw[k]?pad[k]+1:0}
+const JP=k=>pad[k]===1;                       // just pressed this frame
+const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'a',Enter:'a',Space:'a',KeyX:'b',Backspace:'b',Escape:'start'};
+addEventListener('keydown',e=>{
+  audioUnlock();
+  if(e.code==='KeyM'&&!e.repeat){toggleMute();return}
+  const k=KEYMAP[e.code]; if(k){raw[k]=1;e.preventDefault()}
+});
+addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)raw[k]=0});
+addEventListener('blur',()=>{for(const k in raw)raw[k]=0});
+
+/* touch: track each pointer, hit-test on move so thumbs can slide across the d-pad */
+const ptrBtn=new Map();
+function btnAt(x,y){
+  const el=document.elementFromPoint(x,y);
+  return el&&el.dataset&&el.dataset.k?el:null;
+}
+function setBtn(el,on){
+  if(!el)return;
+  const k=el.dataset.k;
+  if(k==='mute'){ if(on) toggleMute(); return }
+  raw[k]=on?1:0;
+  el.classList.toggle('pressed',!!on);
+}
+const controls=document.getElementById('controls');
+controls.addEventListener('pointerdown',e=>{
+  audioUnlock(); e.preventDefault();
+  const el=btnAt(e.clientX,e.clientY);
+  if(el){ptrBtn.set(e.pointerId,el);setBtn(el,true)}
+});
+controls.addEventListener('pointermove',e=>{
+  if(!ptrBtn.has(e.pointerId))return;
+  const cur=ptrBtn.get(e.pointerId), el=btnAt(e.clientX,e.clientY);
+  if(el!==cur){setBtn(cur,false);ptrBtn.set(e.pointerId,el);setBtn(el,true)}
+});
+function ptrEnd(e){
+  if(!ptrBtn.has(e.pointerId))return;
+  setBtn(ptrBtn.get(e.pointerId),false);ptrBtn.delete(e.pointerId);
+}
+controls.addEventListener('pointerup',ptrEnd);
+controls.addEventListener('pointercancel',ptrEnd);
+document.body.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+document.body.addEventListener('pointerdown',audioUnlock);
+/* ============================================================
+   §3  AUDIO — WebAudio chiptune. Lazy, autoplay-safe, mutable.
+   ============================================================ */
+let AC=null, master=null, muted=false;
+try{muted=localStorage.getItem('pq-mute')==='1'}catch(e){}
+function audioUnlock(){
+  if(!AC){
+    try{
+      AC=new (window.AudioContext||window.webkitAudioContext)();
+      master=AC.createGain(); master.gain.value=muted?0:0.5; master.connect(AC.destination);
+    }catch(e){AC=null}
+  }
+  if(AC&&AC.state==='suspended')AC.resume();
+}
+function toggleMute(){
+  muted=!muted;
+  try{localStorage.setItem('pq-mute',muted?'1':'0')}catch(e){}
+  if(master)master.gain.linearRampToValueAtTime(muted?0:0.5,AC.currentTime+0.05);
+  document.getElementById('led').style.background=muted?'#666':'#ff3b30';
+  document.getElementById('led').style.boxShadow=muted?'none':'0 0 7px #ff3b30';
+}
+if(muted){const l=document.getElementById('led');l.style.background='#666';l.style.boxShadow='none'}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function blip(freq,dur,type='square',vol=0.16,slide=0){
+  if(!AC||muted)return;
+  const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slide)o.frequency.linearRampToValueAtTime(freq+slide,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.02);
+}
+function noiseHit(dur=0.08,vol=0.1){
+  if(!AC||muted)return;
+  const t=AC.currentTime,len=Math.ceil(AC.sampleRate*dur),buf=AC.createBuffer(1,len,AC.sampleRate);
+  const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const src=AC.createBufferSource(),g=AC.createGain();
+  src.buffer=buf;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(g);g.connect(master);src.start(t);
+}
+const SFX={
+  tick :()=>blip(880,.03,'square',.05),
+  menu :()=>blip(660,.05,'square',.08),
+  ok   :()=>{blip(880,.06,'square',.1);setTimeout(()=>blip(1320,.08,'square',.1),60)},
+  bump :()=>blip(110,.06,'triangle',.12),
+  hit  :()=>{noiseHit(.12,.14);blip(160,.12,'square',.12,-60)},
+  heal :()=>{blip(660,.09,'triangle',.12);setTimeout(()=>blip(880,.09,'triangle',.12),90);setTimeout(()=>blip(1100,.12,'triangle',.12),180)},
+  hurt :()=>blip(200,.18,'square',.14,-120),
+  alert:()=>{blip(988,.09,'square',.14);setTimeout(()=>blip(988,.09,'square',.14),120)},
+  spark:()=>blip(1760,.12,'triangle',.1,400),
+  secret:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,.12,'square',.1),i*90))},
+  beep :()=>blip(1046,.06,'square',.07),
+  drip :()=>blip(700,.2,'sine',.08,-400),
+};
+/* --- sequencer: tracks are [midi(0=rest), lengthIn16ths] --- */
+const SONGS={
+  overworld:{bpm:112,loop:true,
+    lead:[[72,2],[76,2],[79,2],[81,2],[79,2],[76,2],[72,2],[0,2],
+          [74,2],[77,2],[81,2],[83,2],[81,2],[77,2],[74,2],[0,2],
+          [76,2],[79,2],[83,2],[84,2],[83,2],[79,2],[76,2],[0,2],
+          [81,2],[79,2],[77,2],[76,2],[74,2],[76,2],[72,2],[0,2]],
+    bass:[[48,4],[48,4],[43,4],[43,4],[50,4],[50,4],[45,4],[45,4],
+          [52,4],[52,4],[43,4],[43,4],[53,4],[53,4],[43,2],[47,2]]},
+  battle:{bpm:150,loop:true,noise:true,
+    lead:[[69,2],[69,2],[72,2],[69,2],[76,2],[74,2],[72,2],[74,2],
+          [69,2],[69,2],[72,2],[76,2],[77,2],[76,2],[74,2],[72,2],
+          [65,2],[65,2],[69,2],[65,2],[72,2],[71,2],[69,2],[71,2],
+          [64,2],[64,2],[68,2],[71,2],[76,2],[74,2],[71,2],[68,2]],
+    bass:[[45,2],[45,2],[57,2],[45,2],[45,2],[57,2],[45,2],[57,2],
+          [41,2],[41,2],[53,2],[41,2],[41,2],[53,2],[41,2],[53,2],
+          [43,2],[43,2],[55,2],[43,2],[43,2],[55,2],[43,2],[55,2],
+          [40,2],[40,2],[52,2],[40,2],[40,2],[52,2],[40,2],[52,2]]},
+  title:{bpm:92,loop:true,
+    lead:[[72,2],[0,2],[76,2],[0,2],[79,2],[0,2],[76,2],[0,2],
+          [81,2],[0,2],[79,2],[0,2],[76,2],[74,2],[72,2],[0,2],
+          [74,2],[0,2],[77,2],[0,2],[81,2],[0,2],[77,2],[0,2],
+          [79,4],[76,4],[72,4],[0,4]],
+    bass:[[36,4],[43,4],[36,4],[43,4],[38,4],[45,4],[36,4],[43,4],
+          [38,4],[45,4],[38,4],[45,4],[43,4],[43,4],[36,4],[0,4]]},
+  victory:{bpm:140,loop:false,
+    lead:[[72,1],[72,1],[72,1],[0,1],[68,2],[70,2],[72,2],[0,1],[70,1],[72,6]],
+    bass:[[48,4],[46,4],[44,4],[48,4]]},
+};
+const seq={song:null,step:0,nextT:0,timer:null,name:null,pitch:0,speed:1,
+  events:{lead:null,bass:null}};
+function playSong(name,pitch=0,speed=1){
+  if(seq.name===name&&seq.pitch===pitch)return;
+  stopSong();
+  seq.name=name;seq.pitch=pitch;seq.speed=speed;
+  if(!name)return;
+  seq.song=SONGS[name];
+  seq.pos={lead:{i:0,t:0},bass:{i:0,t:0}};
+  seq.t16=0;seq.nextT=0;
+  if(!seq.timer)seq.timer=setInterval(seqTick,25);
+}
+function stopSong(){seq.name=null;seq.song=null;if(seq.timer){clearInterval(seq.timer);seq.timer=null}}
+function schedNote(midi,t,dur,type,vol){
+  if(!AC||muted||!midi)return;
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=mtof(midi+seq.pitch);
+  g.gain.setValueAtTime(vol,t);
+  g.gain.setValueAtTime(vol,t+dur*0.7);
+  g.gain.linearRampToValueAtTime(0.001,t+dur*0.95);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur);
+}
+function schedNoise(t){
+  if(!AC||muted)return;
+  const len=Math.ceil(AC.sampleRate*0.03),buf=AC.createBuffer(1,len,AC.sampleRate);
+  const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const src=AC.createBufferSource(),g=AC.createGain();
+  src.buffer=buf;g.gain.setValueAtTime(0.045,t);g.gain.linearRampToValueAtTime(0.001,t+0.03);
+  src.connect(g);g.connect(master);src.start(t);
+}
+function seqTick(){
+  if(!AC||!seq.song)return;
+  const s=seq.song, dur16=(60/(s.bpm*seq.speed))/4;
+  if(seq.nextT<AC.currentTime)seq.nextT=AC.currentTime+0.05;
+  while(seq.nextT<AC.currentTime+0.15){
+    for(const tr of ['lead','bass']){
+      const track=s[tr];if(!track)continue;
+      const p=seq.pos[tr];
+      if(p.t<=0){
+        if(p.i>=track.length){
+          if(s.loop)p.i=0; else continue;
+        }
+        const[m,len]=track[p.i];
+        schedNote(m,seq.nextT,dur16*len,tr==='lead'?'square':'triangle',tr==='lead'?0.06:0.07);
+        p.t=len;p.i++;
+      }
+      p.t--;
+    }
+    if(s.noise&&seq.t16%2===0)schedNoise(seq.nextT);
+    seq.t16++;seq.nextT+=dur16;
+  }
+}
+
+/* ============================================================
+   §4  FONT — 5x7 bitmap, canvas-baked per color. Caps only.
+   ============================================================ */
+const GLYPH={
+'A':[14,17,17,31,17,17,17],'B':[30,17,17,30,17,17,30],'C':[14,17,16,16,16,17,14],
+'D':[28,18,17,17,17,18,28],'E':[31,16,16,30,16,16,31],'F':[31,16,16,30,16,16,16],
+'G':[14,17,16,23,17,17,15],'H':[17,17,17,31,17,17,17],'I':[14,4,4,4,4,4,14],
+'J':[7,2,2,2,2,18,12],'K':[17,18,20,24,20,18,17],'L':[16,16,16,16,16,16,31],
+'M':[17,27,21,21,17,17,17],'N':[17,25,21,19,17,17,17],'O':[14,17,17,17,17,17,14],
+'P':[30,17,17,30,16,16,16],'Q':[14,17,17,17,21,18,13],'R':[30,17,17,30,20,18,17],
+'S':[15,16,16,14,1,1,30],'T':[31,4,4,4,4,4,4],'U':[17,17,17,17,17,17,14],
+'V':[17,17,17,17,17,10,4],'W':[17,17,17,21,21,21,10],'X':[17,17,10,4,10,17,17],
+'Y':[17,17,10,4,4,4,4],'Z':[31,1,2,4,8,16,31],
+'0':[14,17,19,21,25,17,14],'1':[4,12,4,4,4,4,14],'2':[14,17,1,2,4,8,31],
+'3':[31,2,4,2,1,17,14],'4':[2,6,10,18,31,2,2],'5':[31,16,30,1,1,17,14],
+'6':[6,8,16,30,17,17,14],'7':[31,1,2,4,8,8,8],'8':[14,17,17,14,17,17,14],
+'9':[14,17,17,15,1,2,12],
+' ':[0,0,0,0,0,0,0],'!':[4,4,4,4,4,0,4],'?':[14,17,1,2,4,0,4],
+'.':[0,0,0,0,0,12,12],',':[0,0,0,0,12,4,8],"'":[4,4,8,0,0,0,0],
+':':[0,12,12,0,12,12,0],';':[0,12,12,0,12,4,8],'-':[0,0,0,31,0,0,0],
+'/':[1,1,2,4,8,16,16],'(':[2,4,8,8,8,4,2],')':[8,4,2,2,2,4,8],
+'>':[8,4,2,1,2,4,8],'<':[2,4,8,16,8,4,2],'+':[0,4,4,31,4,4,0],
+'*':[0,21,14,31,14,21,0],'♥':[10,31,31,31,14,4,0],'▼':[0,0,31,14,4,0,0],
+'"':[10,10,20,0,0,0,0],'%':[25,26,2,4,8,11,19],'&':[8,20,20,8,21,18,13],
+'~':[0,0,8,21,2,0,0],'—':[0,0,0,31,0,0,0],'…':[0,0,0,0,0,0,21],
+};
+const FONT_CACHE={};
+const FONT_ORDER=Object.keys(GLYPH);
+function fontAtlas(color){
+  if(FONT_CACHE[color])return FONT_CACHE[color];
+  const c=mkcv(FONT_ORDER.length*6,8),x=c.getContext('2d');
+  x.fillStyle=color;
+  FONT_ORDER.forEach((ch,gi)=>{
+    const rows=GLYPH[ch];
+    for(let r=0;r<7;r++)for(let b=0;b<5;b++)
+      if(rows[r]>>(4-b)&1)x.fillRect(gi*6+b,r,1,1);
+  });
+  FONT_CACHE[color]=c;return c;
+}
+function drawText(x,y,str,color='#f8f8f8',scale=1){
+  const atlas=fontAtlas(color);
+  let cx=x;
+  for(const raw of String(str)){
+    const ch=GLYPH[raw]?raw:GLYPH[raw.toUpperCase()]?raw.toUpperCase():' ';
+    const gi=FONT_ORDER.indexOf(ch);
+    ctx.drawImage(atlas,gi*6,0,6,8,cx,y,6*scale,8*scale);
+    cx+=6*scale;
+  }
+  return cx;
+}
+function textWidth(str,scale=1){return String(str).length*6*scale}
+function wrap(str,maxChars){
+  const words=String(str).split(' ');const lines=[];let cur='';
+  for(const w of words){
+    if((cur+(cur?' ':'')+w).length<=maxChars)cur+=(cur?' ':'')+w;
+    else{if(cur)lines.push(cur);cur=w}
+  }
+  if(cur)lines.push(cur);return lines;
+}
+/* ============================================================
+   §5  SPRITES & TILES — palette-indexed string grids, baked once
+   ============================================================ */
+const PAL={
+  hero  :{k:'#1a1c2c',h:'#f2c94c',s:'#eec39a',r:'#d95763',p:'#3b5dc9',o:'#7a4a32',e:'#1a1c2c'},
+  peej  :{k:'#1a1c2c',h:'#33251b',s:'#eec39a',r:'#2c8577',p:'#2b3a67',o:'#3a2c22',e:'#1a1c2c'},
+  shadow:{k:'#0d0d16',h:'#241f36',s:'#3a3153',r:'#2a2440',p:'#1c1830',o:'#141020',e:'#ff4757'},
+  sakshi:{k:'#1a1c2c',c:'#2a1a12',s:'#d9a066',d:'#e05c8f',e:'#1a1c2c'},
+  bro   :{k:'#1a1c2c',a:'#5d4037',s:'#eec39a',r:'#43a047',p:'#54606c',o:'#3a2c22'},
+  girl  :{k:'#1a1c2c',a:'#241c17',s:'#e8b48c',r:'#ab47bc',p:'#8c5a74',o:'#3a2c22'},
+  aunty :{k:'#1a1c2c',a:'#b8b2a8',s:'#c98a5a',r:'#e07b39',p:'#a04a2a',o:'#3a2c22'},
+  vendor:{k:'#1a1c2c',a:'#241c17',s:'#b87a4a',r:'#f2c94c',p:'#54606c',o:'#3a2c22'},
+  yogi  :{k:'#1a1c2c',a:'#8d6e63',s:'#d9a066',r:'#d9a066',p:'#e0e0d0',o:'#3a2c22'},
+};
+function bake(grid,pal,mirror=false){
+  const h=grid.length,w=Math.max(...grid.map(r=>r.length));
+  const c=mkcv(w,h),x=c.getContext('2d');
+  grid.forEach((row,y)=>{for(let i=0;i<row.length;i++){
+    const col=pal[row[i]];if(!col)continue;
+    x.fillStyle=col;x.fillRect(mirror?w-1-i:i,y,1,1);
+  }});
+  return c;
+}
+function bakeWhite(grid){
+  const p={};for(const row of grid)for(const ch of row)if(ch!=='.'&&ch!==' '&&ch!=='_')p[ch]='#f8f8f8';
+  return bake(grid,p);
+}
+/* ---- hero (Furkhan era: chubby, bleach-blonde) 16x16 ---- */
+const HERO_D0=[
+'....kkkkkkkk....',
+'...khhhhhhhhk...',
+'..khhhhhhhhhhk..',
+'..khhhhhhhhhhk..',
+'..khhsssssshhk..',
+'..khsskssksshk..',
+'..khsssssssshk..',
+'...kssssssssk...',
+'..krrrrrrrrrrk..',
+'.krrrrrrrrrrrrk.',
+'.ksrrrrrrrrrrsk.',
+'.krrrrrrrrrrrrk.',
+'..kppppppppppk..',
+'...kppk..kppk...',
+'...kook..kook...'];
+const HERO_D1=HERO_D0.slice(0,14).concat(['...kook.........']);
+const HERO_U0=[
+'....kkkkkkkk....',
+'...khhhhhhhhk...',
+'..khhhhhhhhhhk..',
+'..khhhhhhhhhhk..',
+'..khhhhhhhhhhk..',
+'..khhhhhhhhhhk..',
+'..khhhhhhhhhhk..',
+'...khhhhhhhhk...',
+'..krrrrrrrrrrk..',
+'.krrrrrrrrrrrrk.',
+'.ksrrrrrrrrrrsk.',
+'.krrrrrrrrrrrrk.',
+'..kppppppppppk..',
+'...kppk..kppk...',
+'...kook..kook...'];
+const HERO_U1=HERO_U0.slice(0,14).concat(['...kook.........']);
+const HERO_R0=[
+'....kkkkkkkk....',
+'...khhhhhhhhk...',
+'..khhhhhhhhhhk..',
+'..khhhhhhhhhhk..',
+'..khhhsssssshk..',
+'..khhhsssksshk..',
+'..khhhsssssshk..',
+'...kssssssssk...',
+'..krrrrrrrrrrk..',
+'.krrrrrrrrrrrrk.',
+'.krrrrrrrrrssk..',
+'.krrrrrrrrrrrrk.',
+'..kppppppppppk..',
+'....kpppppk.....',
+'...kook.kook....'];
+const HERO_R1=HERO_R0.slice(0,14).concat(['..kook...kook...']);
+/* ---- Peej (evolved: slim, dark hair, quarry-teal tee) 16x16 ---- */
+const PEEJ_D0=[
+'.....kkkkkk.....',
+'....khhhhhhk....',
+'...khhhhhhhhk...',
+'...khhhhhhhhk...',
+'...khsssssshk...',
+'...khsksskshk...',
+'...khsssssshk...',
+'....kssssssk....',
+'...krrrrrrrrk...',
+'..ksrrrrrrrrsk..',
+'..ksrrrrrrrrsk..',
+'...krrrrrrrrk...',
+'...kppppppppk...',
+'....kppkkppk....',
+'....kok..kok....'];
+const PEEJ_D1=PEEJ_D0.slice(0,14).concat(['....kok.........']);
+const PEEJ_U0=[
+'.....kkkkkk.....',
+'....khhhhhhk....',
+'...khhhhhhhhk...',
+'...khhhhhhhhk...',
+'...khhhhhhhhk...',
+'...khhhhhhhhk...',
+'...khhhhhhhhk...',
+'....kssssssk....',
+'...krrrrrrrrk...',
+'..ksrrrrrrrrsk..',
+'..ksrrrrrrrrsk..',
+'...krrrrrrrrk...',
+'...kppppppppk...',
+'....kppkkppk....',
+'....kok..kok....'];
+const PEEJ_U1=PEEJ_U0.slice(0,14).concat(['....kok.........']);
+const PEEJ_R0=[
+'.....kkkkkk.....',
+'....khhhhhhk....',
+'...khhhhhhhhk...',
+'...khhhhhhhhk...',
+'...khhssssshk...',
+'...khhssskshk...',
+'...khhssssshk...',
+'....kssssssk....',
+'...krrrrrrrrk...',
+'...krrrrrrssk...',
+'...krrrrrrrrk...',
+'...krrrrrrrrk...',
+'...kppppppppk...',
+'.....kpppk......',
+'....kok.kok.....'];
+const PEEJ_R1=PEEJ_R0.slice(0,14).concat(['...kok...kok....']);
+/* ---- Sakshi (curly hair, coral dress) 16x16 ---- */
+const SAK_D0=[
+'...kcccccccck...',
+'..kcccccccccck..',
+'..kcccccccccck..',
+'..kccsssssscck..',
+'..kcssksskssck..',
+'..kcssssssssck..',
+'..kccsssssscck..',
+'..kcccccccccck..',
+'..kccddddddcck..',
+'...kddddddddk...',
+'..kddddddddddk..',
+'..kddddddddddk..',
+'.kddddddddddddk.',
+'.kddddddddddddk.',
+'....kssk.kssk...'];
+const SAK_U0=[
+'...kcccccccck...',
+'..kcccccccccck..',
+'..kcccccccccck..',
+'..kcccccccccck..',
+'..kcccccccccck..',
+'..kcccccccccck..',
+'..kcccccccccck..',
+'..kcccccccccck..',
+'..kccddddddcck..',
+'...kddddddddk...',
+'..kddddddddddk..',
+'..kddddddddddk..',
+'.kddddddddddddk.',
+'.kddddddddddddk.',
+'....kssk.kssk...'];
+const SAK_R0=[
+'...kcccccccck...',
+'..kcccccccccck..',
+'..kcccccccccck..',
+'..kcccsssssck...',
+'..kcccssskssk...',
+'..kcccssssssk...',
+'..kcccsssssck...',
+'..kcccccccccck..',
+'..kccddddddcck..',
+'...kddddddddk...',
+'..kddddddddddk..',
+'..kddddddddddk..',
+'.kddddddddddddk.',
+'.kddddddddddddk.',
+'.....kssk.kssk..'];
+/* ---- generic villager 16x16 (palette-swapped for every NPC) ---- */
+const VIL_D0=[
+'.....kkkkkk.....',
+'....kaaaaaak....',
+'...kaaaaaaaak...',
+'...kassssssak...',
+'...kaskssksak...',
+'...kassssssak...',
+'....kssssssk....',
+'...krrrrrrrrk...',
+'..ksrrrrrrrrsk..',
+'...krrrrrrrrk...',
+'...kppppppppk...',
+'....kppkkppk....',
+'....kok..kok....'];
+const VIL_U0=[
+'.....kkkkkk.....',
+'....kaaaaaak....',
+'...kaaaaaaaak...',
+'...kaaaaaaaak...',
+'...kaaaaaaaak...',
+'...kaaaaaaaak...',
+'....kssssssk....',
+'...krrrrrrrrk...',
+'..ksrrrrrrrrsk..',
+'...krrrrrrrrk...',
+'...kppppppppk...',
+'....kppkkppk....',
+'....kok..kok....'];
+const VIL_R0=[
+'.....kkkkkk.....',
+'....kaaaaaak....',
+'...kaaaaaaaak...',
+'...kaassssssk...',
+'...kaasssskak...',
+'...kaassssssk...',
+'....kssssssk....',
+'...krrrrrrrrk...',
+'...krrrrrrssk...',
+'...krrrrrrrrk...',
+'...kppppppppk...',
+'.....kpppk......',
+'....kok.kok.....'];
+/* ---- gem 16x16, 2 sparkle frames ---- */
+const GEM_PAL={k:'#1a1c2c',g:'#66e0d0',G:'#3ea89a',w:'#eafffb'};
+const GEM_0=[
+'................',
+'....kkkkkkkk....',
+'...kgwggggggk...',
+'..kgwgggGGggGk..',
+'.kggggggGGgggGk.',
+'.kGgggggggggGGk.',
+'..kGgggggggGGk..',
+'..kGgggggggGk...',
+'...kGgggggGk....',
+'....kGgggGk.....',
+'.....kGgGk......',
+'......kGk.......',
+'.......k........'];
+const GEM_1=GEM_0.map(r=>r.replace('gw','gg').replace('ggGGggG','gwGGggG'));
+/* ---- battle sprites 24x24 (drawn at 2x in battle) ---- */
+const BAT_HERO_BACK=[
+'........kkkkkkkk........',
+'......kkhhhhhhhhkk......',
+'.....khhhhhhhhhhhhk.....',
+'....khhhhhhhhhhhhhhk....',
+'....khhhhhhhhhhhhhhk....',
+'....khhhhhhhhhhhhhhk....',
+'....khhhhhhhhhhhhhhk....',
+'.....khhhhhhhhhhhhk.....',
+'......kshhhhhhhhsk......',
+'....kkrrrrrrrrrrrrkk....',
+'..kkrrrrrrrrrrrrrrrrkk..',
+'.krrrrrrrrrrrrrrrrrrrrk.',
+'.krrrrrrrrrrrrrrrrrrrrk.',
+'krrrrrrrrrrrrrrrrrrrrrrk',
+'krrrrrrrrrrrrrrrrrrrrrrk',
+'ksrrrrrrrrrrrrrrrrrrrrsk',
+'ksrrrrrrrrrrrrrrrrrrrrsk',
+'.krrrrrrrrrrrrrrrrrrrrk.',
+'.krrrrrrrrrrrrrrrrrrrrk.',
+'..kkrrrrrrrrrrrrrrrrkk..',
+'...kppppppppppppppppk...',
+'...kppppppppppppppppk...',
+'....kkkkkkkkkkkkkkkk....'];
+const BAT_PEEJ_BACK=[
+'.........kkkkkk.........',
+'.......kkhhhhhhkk.......',
+'......khhhhhhhhhhk......',
+'......khhhhhhhhhhk......',
+'......khhhhhhhhhhk......',
+'......khhhhhhhhhhk......',
+'.......khhhhhhhhk.......',
+'........kshhhhsk........',
+'......kkrrrrrrrrkk......',
+'.....krrrrrrrrrrrrk.....',
+'....krrrrrrrrrrrrrrk....',
+'....krrrrrrrrrrrrrrk....',
+'...ksrrrrrrrrrrrrrrsk...',
+'...ksrrrrrrrrrrrrrrsk...',
+'....krrrrrrrrrrrrrrk....',
+'....krrrrrrrrrrrrrrk....',
+'....krrrrrrrrrrrrrrk....',
+'.....kppppppppppppk.....',
+'.....kppppppppppppk.....',
+'......kkkkkkkkkkkk......'];
+const BAT_FURK_FRONT=[
+'.......kkkkkkkkkk.......',
+'.....kkhhhhhhhhhhkk.....',
+'....khhhhhhhhhhhhhhk....',
+'....khhhhhhhhhhhhhhk....',
+'....khhhsssssssshhhk....',
+'....khhsssssssssshhk....',
+'....khhsskkssskkshhk....',
+'....khhssekssseksshk....',
+'....khhsssssssssshhk....',
+'....khhssskkkksssshk....',
+'.....khssssssssssk......',
+'....kkrrrrrrrrrrrrkk....',
+'..kkrrrrrrrrrrrrrrrrkk..',
+'.krrrrrrrrrrrrrrrrrrrrk.',
+'.krrrrrrrrrrrrrrrrrrrrk.',
+'krrrrrrrrrrrrrrrrrrrrrrk',
+'ksrrrrrrrrrrrrrrrrrrrrsk',
+'ksrrrrrrrrrrrrrrrrrrrrsk',
+'.krrrrrrrrrrrrrrrrrrrrk.',
+'..kkrrrrrrrrrrrrrrrrkk..',
+'...kppppppppppppppppk...',
+'....kppppk....kppppk....',
+'....koook....koook......',
+'........................'];
+const BAT_PEEJ_FRONT=[
+'........kkkkkkkk........',
+'.......khhhhhhhhk.......',
+'......khhhhhhhhhhk......',
+'......khhhhhhhhhhk......',
+'......khhssssssshk......',
+'......khsssssssssk......',
+'......khsskssksssk......',
+'......khsssssssssk......',
+'......khssskksssk.......',
+'.......kssssssssk.......',
+'......kkrrrrrrrrkk......',
+'.....krrrrrrrrrrrrk.....',
+'....krrrrrrrrrrrrrrk....',
+'....ksrrrrrrrrrrrrsk....',
+'....ksrrrrrrrrrrrrsk....',
+'....krrrrrrrrrrrrrrk....',
+'....krrrrrrrrrrrrrrk....',
+'.....kppppppppppppk.....',
+'.....kppk..k..kppk......',
+'.....kok.......kok......',
+'........................'];
+const BAT_WHISKY_PAL={k:'#1a1c2c',c:'#8e2f47',g:'#6b3d1c',a:'#c98120',l:'#f0e6c8',w:'#f8e9c9',e:'#1a1c2c'};
+const BAT_WHISKY=[
+'..........kkkk..........',
+'..........kcck..........',
+'..........kcck..........',
+'..........kggk..........',
+'..........kgak..........',
+'..........kgak..........',
+'..........kgak..........',
+'.........kggaak.........',
+'........kggaaaak........',
+'.......kggaaaaaak.......',
+'......kgaaaaaaaagk......',
+'......kgaaaaaaaagk......',
+'......kallllllllgk......',
+'......kalekllekagk......',
+'......kalllllllagk......',
+'......kalkkkkllagk......',
+'......kallllllllgk......',
+'......kgaaaaaaaagk......',
+'......kgaaaaaaaagk......',
+'......kgaaaaaaaagk......',
+'......kgaaaaaaaagk......',
+'......kggaaaaaagk.......',
+'.......kkkkkkkkk........',
+'........................'];
+const BAT_CIGGY_PAL={k:'#1a1c2c',r:'#c62828',l:'#f5f0e6',f:'#e8933a',t:'#d9d2c4',e:'#1a1c2c'};
+const BAT_CIGGY=[
+'................kllk....',
+'................kllk....',
+'................kffk....',
+'......kkkkkkkkkkkllk....',
+'.....krrrrrrrrrrkllk....',
+'.....krrrrrrrrrrkllk....',
+'.....krrrrrrrrrrkkkk....',
+'.....krrrrrrrrrrrrrk....',
+'.....klllllllllllllk....',
+'.....klllllllllllllk....',
+'.....klleklllleklllk....',
+'.....klllllllllllllk....',
+'.....klllllkkklllllk....',
+'.....klllklllllklllk....',
+'.....klllllllllllllk....',
+'.....ktttttttttttttk....',
+'.....klllllllllllllk....',
+'.....klllllllllllllk....',
+'.....klllllllllllllk....',
+'.....klllllllllllllk....',
+'.....klllllllllllllk....',
+'......kkkkkkkkkkkkk.....',
+'........................'];
+const BAT_HEDON_PAL={k:'#2a1a3e',v:'rgba(177,138,224,0.9)',V:'rgba(140,100,190,0.9)',d:'#14101f',w:'#f3e9ff',m:'#e05c8f'};
+const BAT_HEDON=[
+'.........kkkkkk.........',
+'.......kkvvvvvvkk.......',
+'......kvvvvvvvvvvk......',
+'.....kvvvvvvvvvvvvk.....',
+'....kvvvvvvvvvvvvvvk....',
+'....kvvvvvvvvvvvvvvk....',
+'...kvvvvvvvvvvvvvvvvk...',
+'...kddddddddddddddddk...',
+'...kddwwddddddddwwddk...',
+'...kddddddddddddddddk...',
+'...kvvvvvvvvvvvvvvvvk...',
+'...kvvvvvvvvvvvvvvvvk...',
+'...kvvmmvvvvvvvvmmvvk...',
+'...kvvvvmmmmmmmmvvvvk...',
+'...kvvvvvvvvvvvvvvvvk...',
+'...kVvvvvVvvvvVvvvvVk...',
+'...kVvvvvVvvvvVvvvvVk...',
+'....kVvvkkVvvkkVvvkk....',
+'....kVvk..kVk..kVvk.....',
+'.....kk....k....kk......',
+'........................'];
+/* ---- overworld sprite sets ---- */
+const SPR={};
+function charSet(d0,d1,u0,u1,r0,r1,pal){
+  const m=g=>bake(g,pal,true);
+  return {
+    d:[bake(d0,pal),bake(d1,pal),m(d1)],
+    u:[bake(u0,pal),bake(u1,pal),m(u1)],
+    r:[bake(r0,pal),bake(r1,pal),bake(r0,pal)],
+    l:[m(r0),m(r1),m(r0)],
+  };
+}
+function villSet(pal){
+  const m=g=>bake(g,pal,true);
+  return {d:[bake(VIL_D0,pal)],u:[bake(VIL_U0,pal)],r:[bake(VIL_R0,pal)],l:[m(VIL_R0)]};
+}
+function bakeAll(){
+  SPR.hero =charSet(HERO_D0,HERO_D1,HERO_U0,HERO_U1,HERO_R0,HERO_R1,PAL.hero);
+  SPR.peej =charSet(PEEJ_D0,PEEJ_D1,PEEJ_U0,PEEJ_U1,PEEJ_R0,PEEJ_R1,PAL.peej);
+  SPR.sakshi={d:[bake(SAK_D0,PAL.sakshi)],u:[bake(SAK_U0,PAL.sakshi)],
+              r:[bake(SAK_R0,PAL.sakshi)],l:[bake(SAK_R0,PAL.sakshi,true)]};
+  SPR.bro=villSet(PAL.bro);SPR.girl=villSet(PAL.girl);SPR.aunty=villSet(PAL.aunty);
+  SPR.vendor=villSet(PAL.vendor);SPR.yogi=villSet(PAL.yogi);
+  SPR.shadow=charSet(HERO_D0,HERO_D1,HERO_U0,HERO_U1,HERO_R0,HERO_R1,PAL.shadow);
+  SPR.gem=[bake(GEM_0,GEM_PAL),bake(GEM_1,GEM_PAL)];
+  SPR.batHeroBack=bake(BAT_HERO_BACK,PAL.hero);
+  SPR.batPeejBack=bake(BAT_PEEJ_BACK,PAL.peej);
+  SPR.batFurk=bake(BAT_FURK_FRONT,PAL.shadow);
+  SPR.batFurkLight=bake(BAT_FURK_FRONT,PAL.hero);
+  SPR.batPeej=bake(BAT_PEEJ_FRONT,PAL.peej);
+  SPR.batWhisky=bake(BAT_WHISKY,BAT_WHISKY_PAL);
+  SPR.batCiggy=bake(BAT_CIGGY,BAT_CIGGY_PAL);
+  SPR.batHedon=bake(BAT_HEDON,BAT_HEDON_PAL);
+  SPR.silOld=bakeWhite(BAT_FURK_FRONT);
+  SPR.silNew=bakeWhite(BAT_PEEJ_FRONT);
+  bakeTiles();
+}
+/* ---- tiles: 16x16 painters, seeded speckle ---- */
+const TILESET={};
+function tile(fn){const c=mkcv(16,16);fn(c.getContext('2d'));return c}
+function speck(x,base,dots,n,rng,light){
+  x.fillStyle=base;x.fillRect(0,0,16,16);
+  x.fillStyle=dots;
+  for(let i=0;i<n;i++)x.fillRect(rng()*16|0,rng()*16|0,2,1);
+  if(light){x.fillStyle=light;for(let i=0;i<3;i++)x.fillRect(rng()*16|0,rng()*16|0,1,1)}
+}
+function bakeTiles(){
+  const rng=mulberry(7);
+  const T=(ch,solid,cvs)=>TILESET[ch]={solid,f:Array.isArray(cvs)?cvs:[cvs]};
+  T('.',0,tile(x=>speck(x,'#82c46a','#69a854',9,rng,'#a4d98c')));
+  T('x',0,tile(x=>speck(x,'#41694a','#32543a',9,rng)));
+  T(',',0,tile(x=>{speck(x,'#82c46a','#69a854',6,rng);
+    x.fillStyle='#e05c5c';x.fillRect(3,4,2,2);x.fillRect(10,9,2,2);
+    x.fillStyle='#f2c94c';x.fillRect(4,5,1,1);x.fillRect(11,10,1,1);
+    x.fillStyle='#e05c5c';x.fillRect(11,3,2,2);x.fillStyle='#f8f8f8';x.fillRect(12,4,1,1);}));
+  T('#',0,tile(x=>speck(x,'#cbb27f','#b89b64',8,rng)));
+  T('=',0,tile(x=>{speck(x,'#c9c4b4','#b5b0a0',4,rng);
+    x.fillStyle='#aaa598';x.fillRect(0,15,16,1);x.fillRect(15,0,1,16);}));
+  T('s',0,tile(x=>speck(x,'#ead999','#d8c47e',7,rng)));
+  T('_',0,tile(x=>{speck(x,'#cfae7e','#bd9c6c',6,rng);
+    x.fillStyle='#f6efd8';x.fillRect(0,2,4,1);x.fillRect(8,4,5,1);x.fillRect(3,7,4,1);}));
+  T('~',1,[
+    tile(x=>{x.fillStyle='#3c7edb';x.fillRect(0,0,16,16);x.fillStyle='#7fb4ef';
+      x.fillRect(1,3,5,1);x.fillRect(9,4,4,1);x.fillRect(4,11,5,1);x.fillRect(12,12,3,1);}),
+    tile(x=>{x.fillStyle='#3c7edb';x.fillRect(0,0,16,16);x.fillStyle='#7fb4ef';
+      x.fillRect(3,4,5,1);x.fillRect(11,3,4,1);x.fillRect(2,12,4,1);x.fillRect(9,11,4,1);}),
+  ]);
+  const palmOn=(bg)=>tile(x=>{
+    speck(x,bg==='s'?'#ead999':'#82c46a',bg==='s'?'#d8c47e':'#69a854',6,rng);
+    x.fillStyle='#1a1c2c';x.fillRect(6,6,4,10);
+    x.fillStyle='#8a5a2e';x.fillRect(7,7,2,9);
+    x.fillStyle='#1a1c2c';x.fillRect(1,2,14,1);x.fillRect(2,1,12,1);
+    x.fillStyle='#3e8e4e';x.fillRect(2,2,12,2);x.fillRect(4,0,8,2);
+    x.fillStyle='#5cb86a';x.fillRect(4,1,8,1);x.fillRect(3,3,4,1);x.fillRect(9,3,4,1);
+    x.fillStyle='#2f6e3c';x.fillRect(1,3,3,2);x.fillRect(12,3,3,2);
+  });
+  T('T',1,palmOn('.'));
+  T('Y',1,palmOn('s'));
+  const rockTile=()=>tile(x=>{
+    speck(x,'#b7a98c','#a29477',4,rng);
+    x.fillStyle='#1a1c2c';x.fillRect(1,2,14,13);
+    x.fillStyle='#8e8e82';x.fillRect(2,3,12,11);
+    x.fillStyle='#a8a89a';x.fillRect(3,4,10,4);x.fillRect(4,3,8,2);
+    x.fillStyle='#6e6e64';x.fillRect(3,11,10,3);x.fillRect(5,8,3,2);
+  });
+  T('r',1,rockTile());T('*',0,rockTile());
+  T('c',1,tile(x=>{
+    x.fillStyle='#1f1733';x.fillRect(0,0,16,16);
+    x.fillStyle='#3a2b55';x.fillRect(0,0,7,7);x.fillRect(9,0,7,7);x.fillRect(0,9,16,7);
+    x.fillStyle='#4c3a6e';x.fillRect(1,1,5,2);x.fillRect(10,1,5,2);x.fillRect(2,10,6,2);x.fillRect(10,10,4,2);
+  }));
+  T('f',0,tile(x=>speck(x,'#241b33','#2f2444',7,rng)));
+  T('g',0,tile(x=>{speck(x,'#241b33','#2f2444',4,rng);
+    x.fillStyle='#463463';x.fillRect(2,2,12,12);
+    x.fillStyle='#5e4a86';x.fillRect(4,4,8,8);
+    x.fillStyle='#8f7ec2';x.fillRect(6,2,1,1);x.fillRect(12,7,1,1);x.fillRect(3,11,1,1);}));
+  T('B',1,tile(x=>{
+    x.fillStyle='#c98a5a';x.fillRect(0,0,16,16);
+    x.fillStyle='#b0713f';for(let y=3;y<16;y+=4)x.fillRect(0,y,16,1);
+    x.fillRect(4,0,1,3);x.fillRect(11,4,1,3);x.fillRect(7,8,1,3);x.fillRect(2,12,1,3);}));
+  T('W',1,tile(x=>{
+    x.fillStyle='#c98a5a';x.fillRect(0,0,16,16);
+    x.fillStyle='#6b4a2a';x.fillRect(2,3,12,10);
+    x.fillStyle='#9adbe8';x.fillRect(3,4,10,8);
+    x.fillStyle='#c6ecf2';x.fillRect(4,5,3,2);
+    x.fillStyle='#6b4a2a';x.fillRect(7,4,1,8);x.fillRect(3,8,10,1);}));
+  T('D',1,tile(x=>{
+    x.fillStyle='#c98a5a';x.fillRect(0,0,16,16);
+    x.fillStyle='#1a1c2c';x.fillRect(3,2,10,14);
+    x.fillStyle='#5a3a20';x.fillRect(4,3,8,13);
+    x.fillStyle='#7a5230';x.fillRect(5,4,6,2);
+    x.fillStyle='#f2c94c';x.fillRect(10,9,1,2);}));
+  T('R',1,tile(x=>{
+    x.fillStyle='#b0493f';x.fillRect(0,0,16,16);
+    x.fillStyle='#93372e';for(let y=2;y<16;y+=4)x.fillRect(0,y,16,2);
+    x.fillStyle='#c9645a';for(let y=0;y<16;y+=4)x.fillRect(0,y,16,1);}));
+  T('S',1,tile(x=>{
+    speck(x,'#82c46a','#69a854',5,rng);
+    x.fillStyle='#1a1c2c';x.fillRect(6,8,3,8);x.fillRect(1,1,14,8);
+    x.fillStyle='#8a5a2e';x.fillRect(7,9,1,7);
+    x.fillStyle='#deb887';x.fillRect(2,2,12,6);
+    x.fillStyle='#5a3a20';x.fillRect(3,4,4,1);x.fillRect(8,4,5,1);x.fillRect(3,6,7,1);}));
+  T('H',1,tile(x=>{
+    x.fillStyle='#caa25d';x.fillRect(0,0,16,16);
+    x.fillStyle='#a87f42';for(let i=1;i<16;i+=3)x.fillRect(i,0,1,16);
+    x.fillStyle='#8a6534';x.fillRect(0,14,16,2);}));
+  T('h',1,tile(x=>{
+    x.fillStyle='#b08a48';x.fillRect(0,0,16,16);
+    x.fillStyle='#96702f';for(let y=1;y<16;y+=3)x.fillRect(0,y,16,1);
+    x.fillStyle='#cfa863';for(let y=0;y<16;y+=6)x.fillRect(0,y,16,1);}));
+  T('C',1,tile(x=>{
+    x.fillStyle='#8f5e3a';x.fillRect(0,0,16,16);
+    x.fillStyle='#7a4c2c';x.fillRect(0,5,16,1);x.fillRect(0,11,16,1);
+    x.fillStyle='#a8744a';x.fillRect(0,0,16,2);}));
+}
+/* ============================================================
+   §6  MAPS — string grids; legend lives in TILESET
+   ============================================================ */
+const REP=(s,n)=>s.repeat(n);
+const MAPS={
+  blr:{
+    w:20,h:13,song:'overworld',
+    rows:[
+    'RRRRRRRRRRRRRRRRRRRR',
+    'RRRRRRRRRRRRRRRRRRRR',
+    'BWBBDBBWBBBWBBDBBWBB',
+    '===S================',
+    '====================',
+    '####################',
+    '####################',
+    '====================',
+    '..,......,.......S..',
+    '.T....,......T......',
+    '....T.....,......T..',
+    ',.....,.....,......,',
+    'TTTTTTTTTTTTTTTTTTTT'],
+    npcs:[
+      {id:'bro',x:6,y:4,spr:'bro',dir:'l',talk:'bro'},
+      {id:'girl',x:12,y:3,spr:'girl',dir:'d',talk:'girl'},
+    ],
+    reads:{'3,3':'read_pubsign','1,2':'read_mirror','17,8':'read_gokarna','4,2':'read_pubdoor','14,2':'read_otherdoor'},
+    warps:[{x:19,y:5,to:'route',tx:1,ty:5,dir:'r'},{x:19,y:6,to:'route',tx:1,ty:5,dir:'r'}],
+  },
+  route:{
+    w:42,h:12,song:'overworld',
+    rows:[
+    REP('T',42),
+    'T.........T...............TxxxxxxTxxxxx..T',
+    'T....hhhh.T........hhhh...TxxxxxxTxxxxx..T',
+    'T....HHHH.T........HHHH...TxxxxxxTxxxxx..T',
+    'T.S.......T........,......TxxxxxxTxxxxx..T',
+    REP('#',42),
+    'T.........T...............TxxxxxxTxxxxx..T',
+    'T...,.....T..........,....TxxxxxxTxxxxx..T',
+    'T..T......T....,..........TxxxxxxTxxxxx..T',
+    'T.........T...............TxxxxxxTxxxxx..T',
+    'T....,....T.......T.......TxxxxxxTxxxxx..T',
+    REP('T',42)],
+    npcs:[
+      {id:'aunty',x:20,y:4,spr:'aunty',dir:'d',talk:'aunty'},
+    ],
+    reads:{'2,4':'read_route','5,3':'read_wineshop','19,3':'read_chai'},
+    triggers:[
+      {x:10,y:5,flag:'b_whisky',run:'battle_whisky'},
+      {x:26,y:5,flag:'b_ciggy',run:'battle_ciggy'},
+      {x:33,y:5,flag:'b_hedon',run:'battle_hedon'},
+    ],
+    warps:[{x:0,y:5,to:'blr',tx:18,ty:5,dir:'l'},{x:41,y:5,to:'beach',tx:1,ty:6,dir:'r'}],
+  },
+  beach:{
+    w:24,h:16,song:'title',
+    rows:[
+    REP('r',24),
+    REP('r',16)+'*'+REP('r',7),
+    'ssssYsssssssYssssssssYss',
+    'ssssssssssssssssssssssss',
+    'sshhhhssssssssssssssssss',
+    'ssHHHHssssssYsssssssssss',
+    'ssssssssssssssssssssssss',
+    'ssssssssssssssssssssssss',
+    'sssssYssssssssssssssYsss',
+    'ssssssssssssssssssssssss',
+    REP('_',24),
+    REP('~',24),REP('~',24),REP('~',24),REP('~',24),REP('~',24)],
+    npcs:[
+      {id:'vendor',x:6,y:5,spr:'vendor',dir:'d',talk:'vendor'},
+      {id:'yogi',x:14,y:8,spr:'yogi',dir:'d',talk:'yogi'},
+    ],
+    reads:{},
+    triggers:[{x:16,y:1,run:'enter_cave'}],
+    warps:[{x:0,y:6,to:'route',tx:40,ty:5,dir:'l'}],
+    onEnter:'beach_check',
+  },
+  cave:{
+    w:12,h:10,song:null,
+    rows:[
+    'cccccccccccc',
+    'cffffffffffc',
+    'cffffgggfffc',
+    'cffffgggfffc',
+    'cffffgggfffc',
+    'cffffffffffc',
+    'cffffffffffc',
+    'cffffffffffc',
+    'cffffffffffc',
+    'cccccfcccccc'],
+    npcs:[
+      {id:'sakshi',x:6,y:3,spr:'sakshi',dir:'d',talk:'sakshi_cave',when:()=>flags.gem},
+    ],
+    reads:{},
+    triggers:[
+      {x:5,y:4,run:'gem_scene'},{x:6,y:4,run:'gem_scene'},{x:7,y:4,run:'gem_scene'},
+    ],
+    warps:[{x:5,y:9,to:'beach',tx:16,ty:2,dir:'d'}],
+  },
+};
+
+/* ============================================================
+   §7  ENGINE — state stack, loop, fx, textbox, choice menu
+   ============================================================ */
+const states=[];
+const topState=()=>states[states.length-1];
+function push(s){states.push(s);s.enter&&s.enter()}
+function pop(){const s=states.pop();s&&s.exit&&s.exit()}
+function swapTo(s){while(states.length)pop();push(s)}
+
+/* --- promise waiters, pumped once per fixed step --- */
+const waiters=[];
+const until=cond=>new Promise(res=>waiters.push({cond,res}));
+function pumpWaiters(){
+  for(let i=waiters.length-1;i>=0;i--){
+    if(waiters[i].cond()){const w=waiters.splice(i,1)[0];w.res()}
+  }
+}
+const waitFrames=n=>{const t=frame+n;return until(()=>frame>=t)};
+const waitA=()=>until(()=>frame>uiCool&&(JP('a')||JP('start')));
+
+/* --- screen fx: fade / flash / shake --- */
+const fx={fadeA:0,fadeTarget:0,fadeStep:0.06,flashA:0,flashCol:'#f8f8f8',shakeT:0,
+  update(){
+    if(this.fadeA<this.fadeTarget)this.fadeA=Math.min(this.fadeTarget,this.fadeA+this.fadeStep);
+    if(this.fadeA>this.fadeTarget)this.fadeA=Math.max(this.fadeTarget,this.fadeA-this.fadeStep);
+    if(this.flashA>0)this.flashA=Math.max(0,this.flashA-0.08);
+    if(this.shakeT>0)this.shakeT--;
+  },
+  draw(){
+    if(this.flashA>0){ctx.globalAlpha=this.flashA;ctx.fillStyle=this.flashCol;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+    if(this.fadeA>0){ctx.globalAlpha=this.fadeA;ctx.fillStyle='#0a0a12';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+  }};
+async function fadeOut(step=0.06){fx.fadeStep=step;fx.fadeTarget=1;await until(()=>fx.fadeA>=1)}
+async function fadeIn(step=0.06){fx.fadeStep=step;fx.fadeTarget=0;await until(()=>fx.fadeA<=0)}
+function flash(col='#f8f8f8'){fx.flashCol=col;fx.flashA=1}
+function shake(t=12){fx.shakeT=t}
+function shakeOff(){return fx.shakeT>0?[irand(-2,2),irand(-1,1)]:[0,0]}
+
+/* --- textbox (GB style, shared by overworld + battle) --- */
+const tb={active:false,pages:[],page:0,chars:0,waitingA:false,resolve:null,arrowT:0};
+function say(text){
+  const lines=wrap(text,34);
+  tb.pages=[];for(let i=0;i<lines.length;i+=2)tb.pages.push(lines.slice(i,i+2));
+  tb.page=0;tb.chars=0;tb.active=true;tb.waitingA=false;
+  return new Promise(res=>tb.resolve=res);
+}
+tb.update=function(){
+  if(!this.active)return;
+  const cur=this.pages[this.page].join('\n');
+  if(!this.waitingA){
+    const speed=(pad.a>0||pad.b>0)?4:2;
+    this.chars=Math.min(cur.length,this.chars+speed);
+    if(this.chars%6<2&&this.chars<cur.length)SFX.tick();
+    if(this.chars>=cur.length)this.waitingA=true;
+  }else if(JP('a')||JP('b')||JP('start')){
+    SFX.menu();uiCool=frame;
+    if(this.page<this.pages.length-1){this.page++;this.chars=0;this.waitingA=false}
+    else{this.active=false;const r=this.resolve;this.resolve=null;r&&r()}
+  }
+};
+function boxFrame(x,y,w,h){
+  ctx.fillStyle='#1a1c2c';ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='#f8f8f0';ctx.fillRect(x+2,y+2,w-4,h-4);
+  ctx.fillStyle='#1a1c2c';ctx.fillRect(x+4,y+4,w-8,1);ctx.fillRect(x+4,y+h-5,w-8,1);
+  ctx.fillRect(x+4,y+4,1,h-8);ctx.fillRect(x+w-5,y+4,1,h-8);
+  ctx.fillStyle='#f8f8f0';ctx.fillRect(x+5,y+5,w-10,h-10);
+}
+tb.draw=function(){
+  if(!this.active)return;
+  boxFrame(2,116,236,42);
+  const shown=this.pages[this.page].join('\n').slice(0,this.chars).split('\n');
+  shown.forEach((ln,i)=>drawText(10,124+i*13,ln,'#1a1c2c'));
+  if(this.waitingA&&(frame>>4)%2===0)drawText(224,146,'▼','#d95763');
+};
+
+/* --- choice menu --- */
+const choice={active:false,opts:[],sel:0,resolve:null};
+function choose(opts){choice.active=true;choice.opts=opts;choice.sel=0;
+  return new Promise(res=>choice.resolve=res)}
+choice.update=function(){
+  if(!this.active)return;
+  if(JP('up')&&this.sel>0){this.sel--;SFX.menu()}
+  if(JP('down')&&this.sel<this.opts.length-1){this.sel++;SFX.menu()}
+  if(JP('a')){SFX.ok();uiCool=frame;this.active=false;const r=this.resolve;this.resolve=null;r(this.sel)}
+};
+choice.draw=function(){
+  if(!this.active)return;
+  const w=Math.max(...this.opts.map(o=>o.length))*6+26, h=this.opts.length*13+14;
+  const x=236-w,y=116-h;
+  boxFrame(x,y,w,h);
+  this.opts.forEach((o,i)=>{
+    drawText(x+16,y+8+i*13,o,'#1a1c2c');
+    if(i===this.sel)drawText(x+7,y+8+i*13,'>','#d95763');
+  });
+};
+
+/* ============================================================
+   §8  OVERWORLD — grid movement, camera, triggers, NPCs
+   ============================================================ */
+const flags={};
+const hero={tx:4,ty:3,ox:0,oy:0,dir:'d',moving:false,spr:'hero',stepPar:0,turnT:0,visible:true};
+const world={map:null,name:'',ents:[],dusk:false,healSpot:{map:'blr',x:4,y:3}};
+const cut={active:false};
+const DIRV={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+
+function tileAt(tx,ty){
+  const m=world.map;
+  if(tx<0||ty<0||tx>=m.w||ty>=m.h)return null;
+  const row=m.rows[ty]||'';
+  return TILESET[row[tx]]?row[tx]:'.';
+}
+function solidAt(tx,ty){
+  const ch=tileAt(tx,ty);
+  if(ch===null)return true;
+  if(TILESET[ch].solid)return true;
+  return world.ents.some(e=>e!==hero&&e.visible&&e.tx===tx&&e.ty===ty);
+}
+function loadMap(name,tx,ty,dir){
+  world.name=name;world.map=MAPS[name];
+  hero.tx=tx;hero.ty=ty;hero.dir=dir||'d';hero.moving=false;hero.ox=0;hero.oy=0;
+  world.ents=[hero];
+  for(const n of world.map.npcs||[]){
+    if(n.when&&!n.when())continue;
+    world.ents.push({tx:n.x,ty:n.y,ox:0,oy:0,dir:n.dir||'d',moving:false,spr:n.spr,
+      talk:n.talk,id:n.id,stepPar:0,visible:true});
+  }
+  playSong(world.map.song,0,1);
+  const oe=world.map.onEnter;
+  if(oe&&TRIGGERS[oe])TRIGGERS[oe]();
+}
+function entAt(tx,ty){return world.ents.find(e=>e!==hero&&e.visible&&e.tx===tx&&e.ty===ty)}
+function entPhysics(){
+  for(const e of world.ents){
+    if(!e.moving)continue;
+    const[dx,dy]=DIRV[e.dir];
+    e.ox+=dx*2;e.oy+=dy*2;
+    if(Math.abs(e.ox)>=16||Math.abs(e.oy)>=16){
+      e.tx+=dx;e.ty+=dy;e.ox=0;e.oy=0;e.moving=false;e.stepPar^=1;
+      if(e===hero&&!cut.active)landedOn(hero.tx,hero.ty);
+    }
+  }
+}
+function stepEnt(e,dir){
+  if(e.moving)return false;
+  e.dir=dir;
+  const[dx,dy]=DIRV[dir];
+  if(solidAt(e.tx+dx,e.ty+dy)){if(e===hero&&pad[dirKey(dir)]===1)SFX.bump();return false}
+  e.moving=true;return true;
+}
+function dirKey(d){return{u:'up',d:'down',l:'left',r:'right'}[d]}
+async function walkEnt(e,dir,n){
+  for(let i=0;i<n;i++){
+    while(e.moving)await until(()=>!e.moving);
+    stepEnt(e,dir);
+    await until(()=>!e.moving);
+  }
+}
+function landedOn(tx,ty){
+  const m=world.map;
+  for(const w of m.warps||[]){
+    if(w.x===tx&&w.y===ty){doWarp(w);return}
+  }
+  for(const t of m.triggers||[]){
+    if(t.x===tx&&t.y===ty){
+      if(t.flag&&flags[t.flag])continue;
+      TRIGGERS[t.run]&&TRIGGERS[t.run](t);
+      return;
+    }
+  }
+}
+async function doWarp(w){
+  cut.active=true;
+  await fadeOut(0.1);
+  loadMap(w.to,w.tx,w.ty,w.dir);
+  camSnap();
+  await fadeIn(0.1);
+  cut.active=false;
+}
+function interact(){
+  const[dx,dy]=DIRV[hero.dir];
+  const tx=hero.tx+dx,ty=hero.ty+dy;
+  const e=entAt(tx,ty);
+  if(e&&e.talk){
+    e.dir={u:'d',d:'u',l:'r',r:'l'}[hero.dir];
+    TALKS[e.talk]&&TALKS[e.talk](e);
+    return;
+  }
+  const key=tx+','+ty;
+  const r=(world.map.reads||{})[key];
+  if(r&&TALKS[r])TALKS[r]();
+}
+/* --- camera --- */
+const cam={x:0,y:0};
+function camSnap(){
+  const m=world.map;
+  cam.x=clamp(hero.tx*16+hero.ox+8-W/2,0,Math.max(0,m.w*16-W));
+  cam.y=clamp(hero.ty*16+hero.oy+8-H/2,0,Math.max(0,m.h*16-H));
+}
+/* --- drawing --- */
+function drawMapLayer(){
+  const m=world.map;
+  const x0=Math.floor(cam.x/16),y0=Math.floor(cam.y/16);
+  for(let ty=y0;ty<=y0+Math.ceil(H/16);ty++){
+    for(let tx=x0;tx<=x0+Math.ceil(W/16);tx++){
+      if(tx<0||ty<0||tx>=m.w||ty>=m.h)continue;
+      const ch=tileAt(tx,ty),t=TILESET[ch];
+      const f=t.f[(frame>>4)%t.f.length];
+      ctx.drawImage(f,tx*16-cam.x|0,ty*16-cam.y|0);
+    }
+  }
+}
+function entFrame(e){
+  const set=SPR[e.spr],frames=set[e.dir]||set.d;
+  if(frames.length===1)return frames[0];
+  if(!e.moving)return frames[0];
+  const mid=Math.abs(e.ox)+Math.abs(e.oy)<8;
+  return mid?frames[1+(e.stepPar?1:0)%(frames.length-1)]:frames[0];
+}
+function drawEnts(){
+  const list=world.ents.filter(e=>e.visible).sort((a,b)=>(a.ty*16+a.oy)-(b.ty*16+b.oy));
+  for(const e of list){
+    const img=entFrame(e);
+    const bounce=e.moving&&Math.abs(e.ox)+Math.abs(e.oy)<8?-1:0;
+    ctx.drawImage(img,e.tx*16+e.ox-cam.x|0,e.ty*16+e.oy-cam.y+bounce|0);
+    if(e.emote){
+      boxFrame(e.tx*16+e.ox-cam.x+2|0,e.ty*16+e.oy-cam.y-14|0,12,13);
+      drawText(e.tx*16+e.ox-cam.x+5|0,e.ty*16+e.oy-cam.y-11|0,'!','#d95763');
+    }
+  }
+  if(world.name==='cave'&&!flags.gem){
+    const gx=6*16-cam.x,gy=3*16-cam.y;
+    const glow=6+Math.sin(frame/20)*2;
+    ctx.fillStyle='rgba(140,120,200,0.18)';
+    ctx.beginPath();ctx.arc(gx+8,gy+8,glow+8,0,7);ctx.fill();
+    ctx.drawImage(SPR.gem[(frame>>4)%2],gx|0,gy|0);
+  }
+}
+const OverworldState={
+  name:'overworld',
+  update(){
+    entPhysics();
+    camSnap();
+    if(cut.active||tb.active||choice.active)return;
+    if(JP('a')&&frame>uiCool){interact();return}
+    for(const[k,d]of[['up','u'],['down','d'],['left','l'],['right','r']]){
+      if(pad[k]>0){
+        if(hero.dir!==d&&!hero.moving){hero.dir=d;if(pad[k]<6)break}
+        stepEnt(hero,d);
+        break;
+      }
+    }
+  },
+  draw(){
+    const[sx,sy]=shakeOff();
+    ctx.save();ctx.translate(sx,sy);
+    ctx.fillStyle='#1a1c2c';ctx.fillRect(0,0,W,H);
+    drawMapLayer();drawEnts();
+    ctx.restore();
+    /* grove gloom on route */
+    if(world.name==='route'){
+      const t=clamp((hero.tx-26)/3,0,1)*clamp((40-hero.tx)/3,0,1);
+      if(t>0){ctx.fillStyle=`rgba(18,8,40,${0.35*t})`;ctx.fillRect(0,0,W,H)}
+    }
+    if(world.name==='cave'){
+      const g=ctx.createRadialGradient(W/2,H/2,50,W/2,H/2,150);
+      g.addColorStop(0,'rgba(8,4,18,0)');g.addColorStop(1,'rgba(8,4,18,0.7)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    }
+    if(world.dusk){
+      ctx.fillStyle='rgba(255,130,60,0.16)';ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='rgba(60,20,90,0.25)';ctx.fillRect(0,0,W,H);
+    }
+    drawHearts();
+    tb.draw();choice.draw();
+  },
+};
+/* floating heart particles (gem scene + ending) */
+let hearts=[];
+function spawnHearts(x,y,n=8){
+  for(let i=0;i<n;i++)hearts.push({x:x+irand(-10,10),y:y+irand(-6,2),v:-(0.3+rnd()*0.5),t:60+irand(0,50)});
+}
+function drawHearts(){
+  hearts=hearts.filter(h=>h.t-->0);
+  for(const h of hearts){h.y+=h.v;
+    if((frame>>3)%2===0)drawText(h.x-cam.x|0,h.y-cam.y|0,'♥','#e05c8f');
+    else drawText(h.x-cam.x|0,h.y-cam.y|0,'♥','#f28cb4');
+  }
+}
+/* ============================================================
+   §9  BATTLE — Pokémon-style turns, HP bars, funny move data
+   ============================================================ */
+const player={name:'FURKHAN',maxhp:50,hp:50,phase:'old'};
+const ENEMIES={
+  whisky:{name:'BOTTLE OF WHISKY',hp:26,spr:'batWhisky',
+    intro:['A wild BOTTLE OF WHISKY appeared!','It whispers: one for the road?'],
+    run:"You can't run from WHISKY. You've tried.",
+    win:['The bottle shattered!','Weirdly, so did a craving.']},
+  ciggy:{name:'CIGGY PACK',hp:30,spr:'batCiggy',
+    intro:['CIGGY PACK blocks the path,','tapping itself menacingly!'],
+    run:'CIGGY PACK says you can quit running any time you want.',
+    win:['CIGGY PACK crumpled!','FURKHAN breathed all the way in. Palm trees. Salt. Huh.']},
+  hedon:{name:'HEDONISM',hp:38,spr:'batHedon',ghost:true,
+    intro:['Something formless coils between the palms...','HEDONISM materialized!'],
+    run:'HEDONISM is everywhere. Running IS how you got here.',
+    win:['HEDONISM dissolved into a mildly boring Tuesday!','The grove feels lighter.']},
+  furkhan:{name:'FURKHAN',hp:70,spr:'batFurk',boss:true,
+    intro:['FURKHAN: Cute. You think she fixes you?','FURKHAN: I AM you.'],
+    run:"You can't run from yourself. That's the whole point.",
+    win:[]},
+};
+const BT={on:false,enemy:null,data:null,enHp:0,enShow:0,plShow:0,
+  menu:false,sel:0,enFlash:0,plFlash:0,enOff:0,enAlpha:1,enLunge:0,plLunge:0,uses:{}};
+
+function hpColor(f){return f>0.5?'#4caf50':f>0.2?'#f2c94c':'#e05c5c'}
+function drawHpBar(x,y,w,f){
+  ctx.fillStyle='#1a1c2c';ctx.fillRect(x,y,w,5);
+  ctx.fillStyle='#555c66';ctx.fillRect(x+1,y+1,w-2,3);
+  ctx.fillStyle=hpColor(f);ctx.fillRect(x+1,y+1,Math.round((w-2)*clamp(f,0,1)),3);
+}
+const BattleState={
+  name:'battle',
+  update(){
+    BT.enShow+=clamp(BT.enHp-BT.enShow,-0.8,0.8);
+    BT.plShow+=clamp(player.hp-BT.plShow,-0.8,0.8);
+    if(BT.enFlash>0)BT.enFlash--;
+    if(BT.plFlash>0)BT.plFlash--;
+    if(BT.enLunge>0)BT.enLunge--;
+    if(BT.plLunge>0)BT.plLunge--;
+    if(player.hp>0&&player.hp/player.maxhp<0.25&&frame%48===0)SFX.beep();
+    if(BT.menu&&!tb.active){
+      if(JP('left')||JP('right')){BT.sel^=1;SFX.menu()}
+      if(JP('up')||JP('down')){BT.sel^=2;SFX.menu()}
+    }
+  },
+  draw(){
+    const[sx,sy]=shakeOff();
+    ctx.save();ctx.translate(sx,sy);
+    /* backdrop */
+    ctx.fillStyle='#f0ead2';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#e2d9b8';ctx.fillRect(0,44,W,3);ctx.fillRect(0,86,W,3);
+    /* platforms */
+    ctx.fillStyle='#cfc49a';
+    ctx.beginPath();ctx.ellipse(178,66,44,10,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(56,112,46,10,0,0,7);ctx.fill();
+    /* enemy */
+    const bob=BT.data&&BT.data.ghost?Math.sin(frame/14)*3:0;
+    if(BT.enAlpha>0&&(BT.enFlash===0||(frame>>2)%2===0)){
+      ctx.globalAlpha=BT.enAlpha;
+      ctx.drawImage(SPR[BT.data.spr],0,0,24,24,(154-BT.enLunge*2)|0,(18+bob+BT.enOff)|0,48,48);
+      ctx.globalAlpha=1;
+    }
+    /* player back sprite */
+    if(BT.plFlash===0||(frame>>2)%2===0){
+      const back=player.phase==='peej'?SPR.batPeejBack:SPR.batHeroBack;
+      ctx.drawImage(back,0,0,24,24,(30+BT.plLunge*2)|0,66,48,48);
+    }
+    /* enemy panel */
+    boxFrame(4,6,118,26);
+    drawText(10,11,BT.data.name.slice(0,17),'#1a1c2c');
+    drawText(10,21,'HP','#8a8a7a');drawHpBar(24,22,88,BT.enShow/BT.data.hp);
+    /* player panel */
+    boxFrame(126,88,110,32);
+    drawText(132,93,player.name,'#1a1c2c');
+    drawHpBar(132,104,88,BT.plShow/player.maxhp);
+    drawText(132,111,Math.max(0,Math.round(BT.plShow))+'/'+player.maxhp,'#1a1c2c');
+    /* menu / textbox */
+    if(BT.menu&&!tb.active){
+      boxFrame(2,116,236,42);
+      const mv=curMoves();
+      mv.forEach((m,i)=>{
+        const x=14+(i%2)*116,y=126+(i>>1)*16;
+        drawText(x,y,m.n,'#1a1c2c');
+        if(i===BT.sel)drawText(x-8,y,'>','#d95763');
+      });
+      const selMv=mv[BT.sel];
+      if(selMv.usesKey!==undefined){
+        const left=BT.uses[selMv.usesKey];
+        drawText(176,108,left+' LEFT',left>0?'#1a1c2c':'#e05c5c');
+      }
+    }
+    ctx.restore();
+    tb.draw();
+  },
+};
+/* --- move data --- */
+function curMoves(){return player.phase==='old'?MOVES_OLD:MOVES_NEW}
+async function dealToEnemy(dmg,msg,opts={}){
+  if(msg)await say(msg);
+  if(BT.data.ghost&&!opts.sure&&rnd()<0.25){
+    await say('HEDONISM slid into another timeline! It missed!');return;
+  }
+  if(opts.miss&&rnd()<opts.miss){
+    await say("It didn't land. It never lands.");return;
+  }
+  if(BT.plWeak){dmg=Math.ceil(dmg/2);BT.plWeak=false}
+  if(BT.plDoubt>0)dmg=Math.max(1,dmg-2);
+  BT.plLunge=8;
+  await waitFrames(8);
+  SFX.hit();BT.enFlash=16;shake(8);
+  BT.lastPlDmg=dmg;
+  BT.enHp=Math.max(0,BT.enHp-dmg);
+  await until(()=>Math.abs(BT.enShow-BT.enHp)<1);
+  if(opts.after)await say(opts.after);
+}
+async function dealToPlayer(dmg,msg){
+  if(msg)await say(msg);
+  BT.enLunge=8;
+  await waitFrames(8);
+  SFX.hurt();BT.plFlash=16;shake(8);
+  player.hp=Math.max(0,player.hp-dmg);
+  await until(()=>Math.abs(BT.plShow-player.hp)<1);
+}
+async function healPlayer(amt,msg){
+  if(msg)await say(msg);
+  SFX.heal();
+  player.hp=Math.min(player.maxhp,player.hp+amt);
+  await until(()=>Math.abs(BT.plShow-player.hp)<1);
+}
+const MOVES_OLD=[
+  {n:'AWKWARD FLIRT',use:async()=>{await dealToEnemy(irand(6,9),'FURKHAN used AWKWARD FLIRT!',{miss:0.25})}},
+  {n:'HOT TAKE',use:async()=>{await dealToEnemy(irand(4,7),'FURKHAN used HOT TAKE!',{sure:true})}},
+  {n:'CARB LOAD',usesKey:'carb',use:async()=>{
+    if(BT.uses.carb<=0){await say('No carbs left. A first.');return 'again'}
+    BT.uses.carb--;
+    await healPlayer(14,'FURKHAN ate an entire butter naan!');
+  }},
+  {n:'SNOOZE',use:async()=>{
+    await dealToEnemy(irand(11,15),'FURKHAN used SNOOZE! A devastating nap!');
+    if(rnd()<0.4){BT.plSkip=true;await say('FURKHAN might oversleep...')}
+  }},
+];
+const MOVES_NEW=[
+  {n:'CLARITY',use:async()=>{await dealToEnemy(irand(10,14),'FURKHAN used CLARITY!',{sure:true})}},
+  {n:'MORNING RUN',use:async()=>{
+    BT.plDoubt=0;BT.plWeak=false;BT.plCrave=0;
+    await healPlayer(16,'FURKHAN used MORNING RUN! Head clear, lungs burning!');
+  }},
+  {n:'DISCIPLINE',use:async()=>{
+    BT.disc=(BT.disc||0)+1;
+    let d=irand(8,12);
+    if(BT.disc>=3){d*=2;BT.disc=0;
+      await dealToEnemy(d,'FURKHAN used DISCIPLINE!',{sure:true,after:'Three days in a row! CRITICAL HIT!'});
+    }else await dealToEnemy(d,'FURKHAN used DISCIPLINE!',{sure:true});
+  }},
+  {n:'HER SMILE',usesKey:'smile',use:async()=>{
+    if(BT.uses.smile<=0){await say('FURKHAN is saving that memory.');return 'again'}
+    BT.uses.smile--;
+    flash('#f8cfe0');SFX.spark();
+    await dealToEnemy(irand(15,19),'FURKHAN remembered HER SMILE!',{sure:true});
+  }},
+];
+/* --- enemy turns --- */
+async function enemyTurn(){
+  const id=BT.enemyId,hp=BT.enHp,max=BT.data.hp;
+  if(BT.plCrave>0){
+    BT.plCrave--;
+    await dealToPlayer(2,'The CRAVING gnaws at FURKHAN!');
+    if(player.hp<=0)return;
+  }
+  if(id==='whisky'){
+    if(hp<=10&&!BT.enHealed){BT.enHealed=true;
+      await say('BOTTLE OF WHISKY: one more won\'t hurt...');
+      SFX.heal();BT.enHp=Math.min(max,BT.enHp+6);
+      await until(()=>Math.abs(BT.enShow-BT.enHp)<1);return}
+    if(rnd()<0.4){
+      await dealToPlayer(irand(4,6),'WHISKY used HANGOVER!');
+      if(rnd()<0.5&&player.hp>0){BT.plSkip=true;await say('FURKHAN is TIPSY! He sees two bottles!')}
+    }else await dealToPlayer(irand(6,9),'WHISKY used NEAT POUR!');
+  }else if(id==='ciggy'){
+    const r=rnd();
+    if(r<0.3&&BT.plCrave===0){
+      await dealToPlayer(2,'CIGGY PACK used JUST ONE DRAG!');
+      if(player.hp>0){BT.plCrave=3;await say('FURKHAN got a CRAVING!')}
+    }else if(r<0.45&&BT.enHp<max*0.7){
+      await say('CIGGY PACK took a SMOKE BREAK!');
+      SFX.heal();BT.enHp=Math.min(max,BT.enHp+5);
+      await until(()=>Math.abs(BT.enShow-BT.enHp)<1);
+    }else await dealToPlayer(irand(5,8),'CIGGY PACK used TAR LUNG!');
+  }else if(id==='hedon'){
+    const r=rnd();
+    if(r<0.3){
+      await say('HEDONISM used INFINITE SCROLL!');
+      await dealToPlayer(irand(3,5));
+      if(player.hp>0)await dealToPlayer(irand(3,5),'It hits again!');
+    }else if(r<0.55&&!BT.plWeak){
+      await say('HEDONISM used DOPAMINE LOOP!');
+      BT.plWeak=true;
+      await say('Everything feels... meaningless?');
+    }else await dealToPlayer(irand(8,11),'HEDONISM used FOMO BLAST!');
+  }else if(id==='furkhan'){
+    const pow=BT.enraged?2:0;
+    const r=rnd();
+    if(r<0.22&&BT.furkHeals>0&&hp<max*0.6){
+      BT.furkHeals--;
+      await say('FURKHAN used OLD HABITS!');
+      SFX.heal();BT.enHp=Math.min(max,BT.enHp+10);
+      await until(()=>Math.abs(BT.enShow-BT.enHp)<1);
+    }else if(r<0.42&&BT.plDoubt===0){
+      await say('FURKHAN used SELF DOUBT!');
+      await dealToPlayer(2,'"Who do you think you\'re kidding?"');
+      if(player.hp>0){BT.plDoubt=2;await say('FURKHAN\'s attacks weakened!')}
+    }else if(r<0.62&&BT.lastPlDmg>0){
+      await dealToPlayer(Math.max(4,Math.min(14,BT.lastPlDmg))+pow,'FURKHAN used MIRROR MATCH! An echo of your own strength!');
+    }else{
+      await dealToPlayer(irand(9,13)+pow,'FURKHAN used BLEACH BLAST!');
+    }
+  }
+  if(BT.plDoubt>0)BT.plDoubt--;
+}
+/* --- transition: double flash + iris wipe --- */
+let irisR=null;
+function drawIris(){
+  if(irisR===null)return;
+  ctx.fillStyle='#0a0a12';
+  ctx.beginPath();ctx.rect(0,0,W,H);
+  ctx.arc(W/2,H/2,Math.max(0,irisR),0,7,true);
+  ctx.fill('evenodd');
+}
+async function battleTransition(){
+  SFX.alert();
+  for(let i=0;i<2;i++){flash();await waitFrames(10)}
+  for(let r=190;r>=0;r-=10){irisR=r;await waitFrames(1)}
+  await waitFrames(8);
+}
+/* --- the battle loop --- */
+async function battle(id){
+  cut.active=true;
+  const data=ENEMIES[id];
+  await battleTransition();
+  BT.on=true;BT.enemyId=id;BT.data=data;BT.enHp=data.hp;BT.enShow=data.hp;
+  BT.plShow=player.hp;BT.menu=false;BT.sel=0;BT.enFlash=0;BT.plFlash=0;
+  BT.enOff=0;BT.enAlpha=1;BT.plSkip=false;BT.plCrave=0;BT.plDoubt=0;BT.plWeak=false;
+  BT.lastPlDmg=0;BT.disc=0;BT.enHealed=false;BT.furkHeals=2;BT.enraged=false;
+  BT.uses={carb:3,smile:3};
+  push(BattleState);
+  irisR=null;
+  playSong('battle',data.boss?-2:0,1);
+  for(const line of data.intro)await say(line);
+  let won=false;
+  while(true){
+    /* player action */
+    if(BT.plSkip){BT.plSkip=false;await say('FURKHAN overslept! The turn is gone!')}
+    else{
+      let mv;
+      while(true){
+        BT.menu=true;BT.sel=0;
+        await until(()=>!tb.active&&frame>uiCool&&(JP('a')||JP('b')));
+        if(pad.b===1){BT.menu=false;await say(data.run);continue}
+        BT.menu=false;
+        mv=curMoves()[BT.sel];
+        const res=await mv.use();
+        if(res==='again')continue;
+        break;
+      }
+    }
+    if(BT.enHp<=0){won=true;break}
+    if(data.boss&&!BT.enraged&&BT.enHp<=data.hp/2){
+      BT.enraged=true;
+      await say('FURKHAN: You\'ll relapse. You always—');
+      await say('FURKHAN: ...why are you smiling?');
+      await say('The shadow is rattled! And angrier!');
+    }
+    await enemyTurn();
+    if(player.hp<=0)break;
+  }
+  if(won){
+    stopSong();
+    BT.menu=false;
+    SFX.hit();
+    /* enemy faints */
+    for(let i=0;i<24;i++){BT.enOff+=2;BT.enAlpha=Math.max(0,BT.enAlpha-0.05);await waitFrames(1)}
+    playSong('victory');
+    await say(data.name+' was defeated!');
+    for(const line of data.win)await say(line);
+    pop();
+    BT.on=false;
+    if(!data.boss){playSong(MAPS[world.name].song,0,1)}
+    cut.active=false;
+    return true;
+  }else{
+    stopSong();
+    await say(player.name+' whited out!');
+    fx.flashCol='#f8f8f0';fx.flashA=1;
+    await fadeOut(0.08);
+    pop();
+    BT.on=false;
+    player.hp=player.maxhp;
+    loadMap(world.healSpot.map,world.healSpot.x,world.healSpot.y,'d');
+    camSnap();
+    await waitFrames(20);
+    await fadeIn(0.08);
+    await say('Someone dragged FURKHAN somewhere safe. Embarrassing, but free.');
+    cut.active=false;
+    return false;
+  }
+}
+/* ============================================================
+   §10  STORY — talks, triggers, gem scene, boss, evolution
+   ============================================================ */
+let uiCool=0;
+const TALKS={
+  bro:async()=>{
+    if(!flags.intro)return;
+    await say('BRO: Still can\'t believe you\'re doing this.');
+    await say('BRO: If you find yourself out there, tell him he owes me 500 rupees.');
+  },
+  girl:async()=>{
+    await say('FURKHAN used AWKWARD FLIRT!');
+    await say('...');
+    await say('It failed. It always fails. She is now pretending to take a call.');
+  },
+  read_mirror:async()=>{
+    await say('A dusty pub window.');
+    await say('A blonde disaster stares back at FURKHAN.');
+    await say('FURKHAN: ...600 kilometers. Let\'s go.');
+  },
+  read_pubsign:async()=>{await say('DADDY\'S PUB — HAPPY HOUR: ALL OF THEM.')},
+  read_pubdoor:async()=>{
+    await say('The pub. Inside: your entire old life, on tap.');
+    await say('Better not.');
+  },
+  read_otherdoor:async()=>{await say('POWERHOUSE GYM. Closed. Has it... ever been open?')},
+  read_gokarna:async()=>{
+    await say('GOKARNA: 600KM >');
+    await say('Yes. Walking. It\'s symbolic.');
+  },
+  read_route:async()=>{await say('ROUTE 420. WATCH FOR: potholes, temptations.')},
+  read_wineshop:async()=>{await say('S.L.N. WINES. The shutter is down. The vibes are not.')},
+  read_chai:async()=>{await say('AUNTY\'S CHAI POINT. Rated 5 stars by everyone who matters.')},
+  aunty:async()=>{
+    await say('AUNTY: You look terrible, beta.');
+    await say('AUNTY: Sit. Drink water. Watch the parrots.');
+    cut.active=true;
+    await fadeOut(0.05);SFX.heal();player.hp=player.maxhp;
+    await waitFrames(30);await fadeIn(0.05);
+    cut.active=false;
+    world.healSpot={map:'route',x:20,y:5};
+    await say(player.name+' is fully rested!');
+    await say('AUNTY: Come back whenever. The road is long. The chai is endless.');
+  },
+  vendor:async()=>{
+    await say('VENDOR: Fresh coconut? No? You have the look.');
+    await say('VENDOR: They say there\'s a gap in the rocks, north of the beach.');
+    await say('VENDOR: Only someone truly done with their old life can squeeze through.');
+    await say('VENDOR: Tourists mostly just bounce off.');
+  },
+  yogi:async()=>{
+    await say('YOGI: The sea asks for nothing, bro.');
+    await say('YOGI: That\'s why everybody loves the sea.');
+  },
+  sakshi_cave:async()=>{
+    await say('SAKSHI: Go on.');
+    await say('SAKSHI: Whatever followed you here... it\'s waiting outside.');
+  },
+};
+const TRIGGERS={
+  battle_whisky:t=>startRoadBattle(t,'whisky'),
+  battle_ciggy:t=>startRoadBattle(t,'ciggy'),
+  battle_hedon:t=>startRoadBattle(t,'hedon'),
+  enter_cave:async()=>{
+    if(cut.active)return;
+    cut.active=true;
+    if(!flags.cavefound){
+      flags.cavefound=1;SFX.secret();
+      await say('There\'s a gap in the rock here.');
+      await say('FURKHAN, somehow, fits.');
+    }
+    cut.active=false;
+    doWarp({to:'cave',tx:5,ty:8,dir:'u'});
+  },
+  gem_scene:async()=>{
+    if(flags.gem||cut.active)return;
+    cut.active=true;flags.gem=1;
+    hero.dir='u';
+    await waitFrames(20);
+    await say('A gem.');
+    await say('Buried under 600 kilometers and one entire personality.');
+    await say('It\'s... warm?');
+    for(let i=0;i<3;i++){SFX.spark();flash('#eafffb');await waitFrames(26)}
+    SFX.secret();flash('#f8f8f0');
+    world.ents.push({tx:6,ty:3,ox:0,oy:0,dir:'d',moving:false,spr:'sakshi',
+      talk:'sakshi_cave',id:'sakshi',stepPar:0,visible:true});
+    await waitFrames(30);
+    await say('The gem was never a gem.');
+    await say('SAKSHI: You found the gap in the rocks. Almost nobody does.');
+    await say('FURKHAN: I walked 600 kilometers and I can\'t think of one line.');
+    await say('SAKSHI: That\'s the first honest thing you\'ve ever said. Probably.');
+    spawnHearts(6*16+8,3*16,10);SFX.heal();
+    await waitFrames(40);
+    await say('Something in FURKHAN quietly rearranged itself.');
+    SFX.secret();
+    await say('FURKHAN\'s old moves were replaced by something stronger!');
+    await say('FURKHAN learned CLARITY, MORNING RUN, DISCIPLINE... and HER SMILE!');
+    player.phase='new';player.maxhp=60;player.hp=60;
+    await say('FURKHAN\'s max HP rose to 60! Fully healed!');
+    world.healSpot={map:'beach',x:16,y:2};
+    await say('SAKSHI: Go on. I\'ll be right here.');
+    cut.active=false;
+  },
+  beach_check:async()=>{
+    if(flags.ending||!flags.gem||flags.furk)return;
+    await waitFrames(5);
+    await until(()=>!cut.active);
+    cut.active=true;
+    stopSong();
+    const sh={tx:16,ty:7,ox:0,oy:0,dir:'u',moving:false,spr:'shadow',stepPar:0,visible:true};
+    world.ents.push(sh);
+    await waitFrames(20);
+    hero.dir='d';
+    if(!flags.furkTalk){
+      flags.furkTalk=1;
+      await say('The light bends wrong on the sand.');
+      await walkEnt(sh,'u',4);
+      SFX.alert();
+      await say('???: Going somewhere with that glow?');
+      await say('FURKHAN: You. I know you.');
+      await say('SHADOW: I AM you. The comfortable you. The fun one.');
+      await say('FURKHAN: You WERE me.');
+      await say('SHADOW: Let\'s ask your legs. They always carried you back to the pub.');
+    }else{
+      await walkEnt(sh,'u',4);
+      await say('SHADOW: Again? Adorable.');
+    }
+    const won=await battle('furkhan');
+    if(won){
+      flags.furk=1;
+      sh.visible=false;
+      await evolution();
+      await ending();
+    }
+  },
+};
+async function startRoadBattle(t,id){
+  if(cut.active)return;
+  cut.active=true;
+  hero.emote=true;SFX.alert();
+  await waitFrames(40);
+  hero.emote=false;
+  const won=await battle(id);
+  if(won)flags[t.flag]=1;
+}
+/* --- evolution set piece --- */
+const EVO={img:null};
+const EvolutionState={
+  name:'evolution',
+  update(){},
+  draw(){
+    ctx.fillStyle='#f8f8f0';ctx.fillRect(0,0,W,H);
+    const g=ctx.createRadialGradient(W/2,72,10,W/2,72,120);
+    g.addColorStop(0,'rgba(255,244,200,0.9)');g.addColorStop(1,'rgba(248,248,240,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    for(let i=0;i<8;i++){
+      const a=(frame/40+i/8)*Math.PI*2;
+      ctx.fillStyle='rgba(242,201,76,0.5)';
+      ctx.fillRect(W/2+Math.cos(a)*70|0,72+Math.sin(a)*44|0,2,2);
+    }
+    if(EVO.img)ctx.drawImage(EVO.img,0,0,24,24,84,36,72,72);
+    tb.draw();
+  },
+};
+async function evolution(){
+  stopSong();
+  push(EvolutionState);
+  EVO.img=SPR.batFurkLight;
+  flash('#f8f8f0');
+  await waitFrames(40);
+  await say('What?');
+  await say('FURKHAN is evolving!');
+  let gagged=false,gagDone=false,cur=0;
+  for(let interval=26;interval>2;interval-=2){
+    EVO.img=cur?SPR.silNew:SPR.silOld;cur^=1;
+    blip(280+(26-interval)*45,0.09,'square',0.09);
+    const end=frame+interval;
+    while(frame<end){
+      if(pad.b===1)gagged=true;
+      if(gagged&&!gagDone){gagDone=true;
+        await say('You pressed B to cancel the evolution!');
+        await say('...');
+        await say('Not this time.');
+      }
+      await waitFrames(1);
+    }
+  }
+  for(let i=0;i<10;i++){EVO.img=cur?SPR.silNew:SPR.silOld;cur^=1;
+    blip(900+i*60,0.06,'square',0.09);await waitFrames(3)}
+  flash('#ffffff');fx.flashA=1.6;
+  EVO.img=SPR.batPeej;
+  await waitFrames(30);
+  playSong('victory');
+  SFX.secret();
+  await say('Congratulations!');
+  await say('FURKHAN evolved into PEEJ!');
+  await say('Lighter. Sharper. Dark-haired. Terrifyingly punctual.');
+  player.name='PEEJ';hero.spr='peej';
+  await waitFrames(20);
+  pop();
+}
+/* --- ending + credits --- */
+async function ending(){
+  cut.active=true;
+  await fadeOut(0.03);
+  flags.ending=1;
+  world.dusk=true;
+  loadMap('beach',11,8,'d');
+  stopSong();playSong('title');
+  world.ents.push({tx:12,ty:8,ox:0,oy:0,dir:'d',moving:false,spr:'sakshi',stepPar:0,visible:true});
+  camSnap();
+  await fadeIn(0.02);
+  await waitFrames(60);
+  await say('Gokarna. Golden hour.');
+  await say('SAKSHI: So. New hair. New posture. New everything.');
+  await say('PEEJ: Turns out the gem was a girl, and the girl was a mirror.');
+  await say('PEEJ: It\'s a whole thing.');
+  spawnHearts(11.5*16+8,8*16,12);
+  await waitFrames(50);
+  await say('SAKSHI: So what now?');
+  await say('PEEJ: Everything.');
+  await waitFrames(80);
+  await fadeOut(0.015);
+  swapTo(CreditsState);
+  await fadeIn(0.05);
+}
+const CREDITS=[
+  'PEEJ QUEST','',
+  'STARRING','',
+  'PEEJ ... AS HIMSELF',
+  'FURKHAN ... ALSO HIMSELF',
+  'SAKSHI NISHU ... THE GEM','','',
+  'FILMED ON LOCATION IN',
+  'BANGALORE AND GOKARNA','','',
+  'STUNTS BY',
+  'ONE BUTTER NAAN','','',
+  'NO BOTTLES WERE HARMED.',
+  'SEVERAL WERE DEFEATED.','','',
+  'DEDICATED TO CURLY HAIR',
+  'AND SECOND CHANCES','','','',
+  'THE END...','',
+  'THE BEGINNING?','','','',
+  '♥','','','',
+  'PRESS A'];
+const CreditsState={
+  name:'credits',t:0,
+  enter(){this.t=0},
+  update(){
+    this.t++;
+    const done=this.t>CREDITS.length*26+240;
+    if(done&&JP('a'))location.reload();
+  },
+  draw(){
+    ctx.fillStyle='#0a0a12';ctx.fillRect(0,0,W,H);
+    const scroll=Math.min(this.t/2,CREDITS.length*13+30);
+    CREDITS.forEach((ln,i)=>{
+      const y=H+i*13-scroll;
+      if(y<-10||y>H+10)return;
+      drawText((W-textWidth(ln))/2|0,y|0,ln,i===0?'#66e0d0':'#f8f8f0');
+    });
+  },
+};
+/* ============================================================
+   §11  TITLE + BOOT + MAIN LOOP
+   ============================================================ */
+const TitleState={
+  name:'title',
+  enter(){playSong('title')},
+  update(){
+    if(JP('a')||JP('start')){SFX.ok();startGame()}
+  },
+  draw(){
+    ctx.fillStyle='#0e2a28';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#123734';ctx.fillRect(0,96,W,64);
+    ctx.fillStyle='#0b211f';ctx.fillRect(0,120,W,40);
+    for(let i=0;i<20;i++){
+      const tx=(i*53)%W,ty=(i*37)%90;
+      if((frame>>5)%3!==i%3){ctx.fillStyle='rgba(230,255,250,0.5)';ctx.fillRect(tx,ty,1,1)}
+    }
+    const bounce=Math.sin(frame/22)*4|0;
+    ctx.drawImage(SPR.gem[(frame>>4)%2],0,0,16,16,104,16+bounce,32,32);
+    drawText((W-textWidth('PEEJ',4))/2|0,56,'PEEJ','#66e0d0',4);
+    drawText((W-textWidth('QUEST',4))/2|0,88,'QUEST','#f8f8f0',4);
+    drawText((W-textWidth('A BANGALORE > GOKARNA STORY'))/2|0,122,'A BANGALORE > GOKARNA STORY','#8fc4bc');
+    if((frame>>5)%2===0)drawText((W-textWidth('PRESS START'))/2|0,138,'PRESS START','#f2c94c');
+    drawText((W-textWidth('(C)2026 BEACH FREAK CO.'))/2|0,152,'(C)2026 BEACH FREAK CO.','#3f6b64');
+  },
+};
+async function startGame(){
+  await fadeOut(0.08);
+  swapTo(OverworldState);
+  loadMap('blr',4,3,'d');
+  camSnap();
+  await fadeIn(0.05);
+  await intro();
+}
+async function intro(){
+  cut.active=true;
+  await waitFrames(20);
+  await say('BANGALORE. 11:47 AM.');
+  await say('FURKHAN exits DADDY\'S PUB. The sunlight is, frankly, rude.');
+  const bro=world.ents.find(e=>e.id==='bro');
+  if(bro){await walkEnt(bro,'l',1);bro.dir='l';hero.dir='r'}
+  await say('BRO: Same time tonight?');
+  await say('FURKHAN: ...Actually. I heard about a beach. GOKARNA.');
+  await say('BRO: You? WALKING? 600 kilometers?');
+  await say('BRO: You get winded ordering biryani.');
+  await say('FURKHAN: Watch me.');
+  flags.intro=1;
+  await say('OBJECTIVE: GO EAST. Follow the road. >');
+  cut.active=false;
+}
+/* --- main loop: fixed timestep --- */
+const STEP=1000/60;
+let last=performance.now(),acc=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  acc+=now-last;last=now;
+  if(acc>5*STEP)acc=5*STEP;
+  while(acc>=STEP){
+    acc-=STEP;frame++;
+    pumpPad();fx.update();tb.update();choice.update();pumpWaiters();
+    const s=topState();if(s&&s.update)s.update();
+  }
+  let i=states.length-1;
+  while(i>0&&states[i].translucent)i--;
+  if(i<0)i=0;
+  for(;i<states.length;i++)states[i].draw&&states[i].draw();
+  drawIris();
+  fx.draw();
+}
+/* --- boot --- */
+bakeAll();
+fitScreen();
+push(TitleState);
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
